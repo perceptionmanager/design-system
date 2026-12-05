@@ -1,0 +1,54 @@
+{
+  "_about": "Products that use this design system. On each published release, .github/workflows/sync-consumers.yml runs scripts/sync-consumers.mjs for every entry: it updates the product on its preview branch and opens a preview -> main pull request. kind 'cdn' rewrites jsDelivr links (design-system@<anything>/dist/) to the new tag; kind 'vendor' copies dist files into the product. 'after' runs in the product once the files are in (for products that build from their copies). 'bump' raises a number in a file (an offline cache version) so installed copies pick up the new files.",
+  "consumers": [
+    {
+      "repo": "perceptionmanager/portfolio",
+      "kind": "cdn"
+    },
+    {
+      "repo": "perceptionmanager/role-analyzer",
+      "kind": "cdn"
+    },
+    {
+      "repo": "perceptionmanager/ux-intelligence-engine",
+      "kind": "cdn"
+    },
+    {
+      "repo": "perceptionmanager/meal-description-prototype",
+      "kind": "cdn"
+    },
+    {
+      "repo": "perceptionmanager/daily-stretch",
+      "kind": "cdn",
+      "bump": {
+        "file": "sw.js",
+        "pattern": "const VERSION = 'v(\\d+)'"
+      }
+    },
+    {
+      "repo": "perceptionmanager/job-finder",
+      "kind": "vendor",
+      "copy": {
+        "tokens.css": "vendor/tokens.css",
+        "components.css": "vendor/components.css",
+        "shell.css": "vendor/shell.css",
+        "shell.js": "vendor/shell.js",
+        "icons.svg": "vendor/icons.svg"
+      },
+      "versionFile": "vendor/VERSION",
+      "after": "npm run build"
+    },
+    {
+      "repo": "perceptionmanager/kiro-ux-auditor",
+      "kind": "vendor",
+      "copy": {
+        "tokens.css": "app/design-system/tokens.css",
+        "components.css": "app/design-system/components.css",
+        "shell.css": "app/design-system/shell.css",
+        "shell.js": "public/assets/shell.js",
+        "icons.svg": "public/assets/icons.svg",
+        "logos.svg": "public/assets/logos.svg"
+      }
+    }
+  ]
+}
