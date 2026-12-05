@@ -2,6 +2,12 @@
 
 Breaking changes are marked **Breaking**. Products pin a tag; see `CONTRIBUTING.md`.
 
+## v0.11.0 (2026-12-05)
+
+- **Scroll depth (new, opt-in):** `data-parallax="0.7"` on a glow group, the aura or another decorative element makes it scroll slower than the page (it moves down by scroll × the value). Each glow's line pattern takes its glow's value, so it stays on its glow. Runs as a scroll-driven CSS animation (`.pm-parallax`) on the compositor where supported (Chrome, Edge, Safari 26+), with no script per frame; a `requestAnimationFrame` fallback elsewhere. Off with reduced motion. Pages without the attribute are unchanged.
+- **Footer (visible change):** the standard footer has the page-color background, like the header, so the glows and lines stop at its top line instead of showing through.
+- Tried on the portfolio home page first (2026-12-05).
+
 ## v0.10.0 (2026-11-17)
 
 - **Icons (new):** `eye`, `skip-forward`, `file-text`, `send` and `circle-x` (19 icons in total). Drawn from Lucide (ISC license) and kept to the set's rules: 24px grid, 2px stroke, round caps and joins, `currentColor`. First used by the job finder's status dropdown (Reviewed, Skipped, Resume ready, Applied, Closed by me; New uses `sparkle`).
