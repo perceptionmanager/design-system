@@ -45,7 +45,7 @@
         "tokens.css": "app/design-system/tokens.css",
         "components.css": "app/design-system/components.css",
         "shell.css": "app/design-system/shell.css",
-        "shell.js": "public/assets/shell.js",
+        "shell.js": "public/assets/js/shell.js",
         "icons.svg": "public/assets/icons.svg",
         "logos.svg": "public/assets/logos.svg"
       }
