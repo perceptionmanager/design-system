@@ -374,6 +374,10 @@
      (scroll past --pm-parallax-start) × --pm-parallax-k on the page's scroll timeline, run by the compositor. Only
      added where the browser supports scroll-driven animations; elsewhere shell.js sets `translate` itself.
      The aura keeps its spin. */
+  /* scattered glows down long pages (shell.js initScatterGlows): hidden until they first come into view, then they
+     and their pattern (the element right after) fade in slowly. */
+  .pm-backdrop__scatter, .pm-backdrop__scatter + .pm-backdrop__lines { transition: opacity 2.6s ease; }
+  .pm-backdrop__scatter.pm-scatter-pending, .pm-backdrop__scatter.pm-scatter-pending + .pm-backdrop__lines { opacity: 0 !important; }
   @keyframes pm-parallax { from { translate: 0 0; } to { translate: 0 calc(var(--pm-parallax-k) * (var(--pm-parallax-max, 0) - var(--pm-parallax-start, 0)) * 1px); } }
   .pm-parallax {
     animation: pm-parallax linear both;
