@@ -258,6 +258,7 @@
     position: relative;
     z-index: var(--pm-z-content);
     border-top: 1px solid var(--pm-color-border-subtle);
+    background: var(--pm-color-surface-page);   /* solid, like the header, so the glows and lines stop at its top line */
   }
   .pm-site-footer__inner {
     display: flex;
@@ -368,6 +369,13 @@
     animation: pm-aura-spin 34s linear infinite;
   }
   @keyframes pm-aura-spin { to { transform: rotate(360deg); } }
+
+  /* scroll depth (shell.js initParallax, opt-in with data-parallax): moves an element down by
+     (scroll × --pm-parallax-k) on the page's scroll timeline, run by the compositor. Only added where the browser
+     supports scroll-driven animations; elsewhere shell.js sets `translate` itself. The aura keeps its spin. */
+  @keyframes pm-parallax { from { translate: 0 0; } to { translate: 0 calc(var(--pm-parallax-k) * var(--pm-parallax-max, 0) * 1px); } }
+  .pm-parallax { animation: pm-parallax linear both; animation-timeline: scroll(root block); }
+  .pm-backdrop__aura.pm-parallax { animation: pm-aura-spin 34s linear infinite, pm-parallax linear both; animation-timeline: auto, scroll(root block); }
 
   /* a soft disc of page color that clears the grain around a glow */
   .pm-backdrop__clear {

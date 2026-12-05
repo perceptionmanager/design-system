@@ -249,10 +249,11 @@ window.pmShell = (function () {
       var el = make(blob.classList.contains('pm-backdrop__blob--cyan') ? 'pm-backdrop__lines--cyan' : 'pm-backdrop__lines--coral');
       var group = blob.closest('[data-blob-group]') || blob.parentNode;   // beside the group, so the group's light-theme dimming doesn't apply twice
       group.parentNode.insertBefore(el, group.nextSibling); useTile(el);
+      el.pmGlow = group;   // initParallax moves the pattern with its glow
       made.push({ el: el, blob: blob });
     });
     var aura = document.querySelector('.pm-backdrop__aura');
-    if (aura && aura.parentNode) { var a = make('pm-backdrop__lines--aura'); aura.parentNode.insertBefore(a, aura.nextSibling); useTile(a); }
+    if (aura && aura.parentNode) { var a = make('pm-backdrop__lines--aura'); aura.parentNode.insertBefore(a, aura.nextSibling); useTile(a); a.pmGlow = aura; }
     function place() {
       made.forEach(function (m) {
         if (!m.blob.offsetParent) { m.el.style.display = 'none'; return; }   // glow hidden at this width
@@ -817,6 +818,55 @@ window.pmShell = (function () {
     });
   }
 
+  /* ---- scroll depth (parallax), opt-in ----
+     data-parallax="0.7" on a glow group ([data-blob-group]), on the aura, or on any decorative element makes it
+     scroll slower than the page: it moves down by (scroll × the value), so 0 scrolls with the page and 1 stays put.
+     Each glow's line pattern takes its glow's value, so the pattern stays on its glow. Page content should not use
+     it: blocks at different speeds close up on each other.
+     Cost: where the browser has scroll-driven animations (Chrome, Edge, Safari 26+) the movement is a CSS animation
+     on the scroll timeline (.pm-parallax in shell.css), run by the compositor: no script per frame and no style
+     recalculation while scrolling. Script sets each element's --pm-parallax-k once, and the page's scroll length
+     (--pm-parallax-max on <html>) when it changes. Elsewhere (Firefox) a requestAnimationFrame fallback writes
+     whole-pixel `translate` values, only when they change. `translate` stacks with each glow's placement
+     (transform) and the aura's spin. Off with reduced motion. */
+  function initParallax() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var items = [];
+    document.querySelectorAll('[data-parallax]').forEach(function (el) {
+      var k = parseFloat(el.getAttribute('data-parallax'));
+      if (k) items.push({ el: el, k: k });
+    });
+    document.querySelectorAll('.pm-backdrop__lines').forEach(function (el) {
+      var k = el.pmGlow && el.pmGlow.hasAttribute('data-parallax') ? parseFloat(el.pmGlow.getAttribute('data-parallax')) : 0;
+      if (k) items.push({ el: el, k: k });
+    });
+    if (!items.length) return;
+    var root = document.documentElement;
+    if (window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()')) {
+      items.forEach(function (o) { o.el.style.setProperty('--pm-parallax-k', o.k); o.el.classList.add('pm-parallax'); });
+      var max = -1;
+      var measure = function () {
+        var m = Math.max(0, root.scrollHeight - window.innerHeight);
+        if (m !== max) { max = m; root.style.setProperty('--pm-parallax-max', m); }
+      };
+      measure();
+      window.addEventListener('resize', measure, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(measure).observe(document.body);   // content that opens later makes the page longer
+      return;
+    }
+    var last = [], ticking = false;
+    function update() {
+      ticking = false;
+      var y = window.scrollY || 0;
+      for (var i = 0; i < items.length; i++) {
+        var v = Math.round(y * items[i].k);
+        if (v !== last[i]) { last[i] = v; items[i].el.style.translate = '0 ' + v + 'px'; }
+      }
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+
   var started = false;
   function init() {
     if (started) return;
@@ -829,6 +879,7 @@ window.pmShell = (function () {
     initMagnetic();
     initMailtoCopy();
     initBackdropLines();
+    initParallax();
     initTitleBuild();
     initSerifTitles();
     initImageModal();
