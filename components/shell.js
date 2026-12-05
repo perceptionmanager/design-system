@@ -818,53 +818,86 @@ window.pmShell = (function () {
     });
   }
 
-  /* ---- scroll depth (parallax), opt-in ----
-     data-parallax="0.7" on a glow group ([data-blob-group]), on the aura, or on any decorative element makes it
-     scroll slower than the page: it moves down by (scroll × the value), so 0 scrolls with the page and 1 stays put.
-     Each glow's line pattern takes its glow's value, so the pattern stays on its glow. Page content should not use
-     it: blocks at different speeds close up on each other.
+  /* ---- scroll depth (parallax), on by default ----
+     Every glow group ([data-blob-group]) and the aura scroll slower than the page: each moves down by
+     (scroll × its speed), so 0 scrolls with the page and 1 stays put. Default speeds: the aura 0.5; glow groups take
+     0.7, 0.6, 0.8, 0.65, 0.75, 0.6 in page order (then repeat), so neighbours drift past each other.
+     data-parallax="0.3" on a group, the aura or any other decorative element sets its speed; data-parallax="0" keeps
+     it still; <body data-parallax="off"> turns the effect off for the page. Page content should not use it: blocks
+     at different speeds close up on each other.
+     Each glow's line pattern takes its glow's speed and start, so the pattern stays on its glow.
+     A glow lower on a long page starts moving when it scrolls into view (its top reaches the bottom of the window),
+     not from the top of the page, so it is still where it belongs when the reader gets there.
      Cost: where the browser has scroll-driven animations (Chrome, Edge, Safari 26+) the movement is a CSS animation
      on the scroll timeline (.pm-parallax in shell.css), run by the compositor: no script per frame and no style
-     recalculation while scrolling. Script sets each element's --pm-parallax-k once, and the page's scroll length
-     (--pm-parallax-max on <html>) when it changes. Elsewhere (Firefox) a requestAnimationFrame fallback writes
-     whole-pixel `translate` values, only when they change. `translate` stacks with each glow's placement
-     (transform) and the aura's spin. Off with reduced motion. */
+     recalculation while scrolling. Script sets each element's --pm-parallax-k and --pm-parallax-start, and the page's
+     scroll length (--pm-parallax-max on <html>), and again only when the page size changes. Elsewhere (Firefox) a
+     requestAnimationFrame fallback writes whole-pixel `translate` values, only when they change. `translate` stacks
+     with each glow's placement (transform) and the aura's spin. Off with reduced motion. */
+  var PARALLAX_GLOWS = [0.7, 0.6, 0.8, 0.65, 0.75, 0.6], PARALLAX_AURA = 0.5;
   function initParallax() {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var items = [];
-    document.querySelectorAll('[data-parallax]').forEach(function (el) {
-      var k = parseFloat(el.getAttribute('data-parallax'));
-      if (k) items.push({ el: el, k: k });
+    if (document.body.getAttribute('data-parallax') === 'off') return;
+    var root = document.documentElement, glows = [], n = 0;
+    function speed(el, fallback) {
+      return el.hasAttribute('data-parallax') ? parseFloat(el.getAttribute('data-parallax')) || 0 : fallback;
+    }
+    document.querySelectorAll('.pm-page [data-blob-group], .pm-backdrop__aura, .pm-page [data-parallax]').forEach(function (el) {
+      if (el === document.body) return;
+      var k = el.hasAttribute('data-blob-group') ? speed(el, PARALLAX_GLOWS[n++ % PARALLAX_GLOWS.length])
+        : el.classList.contains('pm-backdrop__aura') ? speed(el, PARALLAX_AURA) : speed(el, 0);
+      if (k) glows.push({ el: el, k: k, parts: [el], start: 0 });
     });
     document.querySelectorAll('.pm-backdrop__lines').forEach(function (el) {
-      var k = el.pmGlow && el.pmGlow.hasAttribute('data-parallax') ? parseFloat(el.pmGlow.getAttribute('data-parallax')) : 0;
-      if (k) items.push({ el: el, k: k });
+      for (var i = 0; i < glows.length; i++) if (glows[i].el === el.pmGlow) { glows[i].parts.push(el); return; }
     });
-    if (!items.length) return;
-    var root = document.documentElement;
+    if (!glows.length) return;
+    // where each glow starts moving: 0 if it is in the first window, else when its top reaches the window's bottom.
+    // Measured without the parallax offset (subtracted from the current translate), so it holds after scrolling.
+    function shift(el) { var t = getComputedStyle(el).translate; return t && t !== 'none' ? parseFloat(t.split(' ')[1] || 0) : 0; }
+    function topOf(g) {
+      var boxes = g.el.hasAttribute('data-blob-group') ? g.el.querySelectorAll('[data-blob-target]') : [g.el], top = Infinity;
+      for (var i = 0; i < boxes.length; i++) { var r = boxes[i].getBoundingClientRect(); if (r.width || r.height) top = Math.min(top, r.top); }
+      return top === Infinity ? 0 : top + (window.scrollY || 0) - shift(g.el);
+    }
+    var max = 0;
+    function measure() {
+      max = Math.max(0, root.scrollHeight - window.innerHeight);
+      glows.forEach(function (g) { g.start = Math.min(Math.max(0, Math.round(topOf(g) - window.innerHeight)), Math.max(0, max - 1)); });
+    }
     if (window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()')) {
-      items.forEach(function (o) { o.el.style.setProperty('--pm-parallax-k', o.k); o.el.classList.add('pm-parallax'); });
-      var max = -1;
-      var measure = function () {
-        var m = Math.max(0, root.scrollHeight - window.innerHeight);
-        if (m !== max) { max = m; root.style.setProperty('--pm-parallax-max', m); }
+      var write = function () {
+        measure();
+        root.style.setProperty('--pm-parallax-max', max);
+        glows.forEach(function (g) {
+          g.parts.forEach(function (el) {
+            el.style.setProperty('--pm-parallax-k', g.k); el.style.setProperty('--pm-parallax-start', g.start);
+            el.classList.add('pm-parallax');
+          });
+        });
       };
-      measure();
-      window.addEventListener('resize', measure, { passive: true });
-      if (window.ResizeObserver) new ResizeObserver(measure).observe(document.body);   // content that opens later makes the page longer
+      var size = '';
+      var check = function () { var s = root.scrollHeight + 'x' + window.innerHeight + 'x' + window.innerWidth; if (s !== size) { size = s; write(); } };
+      check();
+      window.addEventListener('resize', check, { passive: true });
+      window.addEventListener('load', check);
+      if (window.ResizeObserver) new ResizeObserver(check).observe(document.body);   // content that opens later makes the page longer
       return;
     }
     var last = [], ticking = false;
     function update() {
       ticking = false;
-      var y = window.scrollY || 0;
-      for (var i = 0; i < items.length; i++) {
-        var v = Math.round(y * items[i].k);
-        if (v !== last[i]) { last[i] = v; items[i].el.style.translate = '0 ' + v + 'px'; }
-      }
+      var y = window.scrollY || 0, i = 0;
+      glows.forEach(function (g) {
+        var v = Math.round(g.k * Math.max(0, y - g.start));
+        g.parts.forEach(function (el) { if (v !== last[i]) { last[i] = v; el.style.translate = '0 ' + v + 'px'; } i++; });
+      });
     }
+    var reset = function () { glows.forEach(function (g) { g.parts.forEach(function (el) { el.style.translate = ''; }); }); measure(); last = []; update(); };
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    update();
+    window.addEventListener('resize', reset, { passive: true });
+    window.addEventListener('load', reset);
+    measure(); update();
   }
 
   var started = false;

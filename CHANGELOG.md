@@ -4,9 +4,9 @@ Breaking changes are marked **Breaking**. Products pin a tag; see `CONTRIBUTING.
 
 ## v0.11.0 (2026-12-05)
 
-- **Scroll depth (new, opt-in):** `data-parallax="0.7"` on a glow group, the aura or another decorative element makes it scroll slower than the page (it moves down by scroll × the value). Each glow's line pattern takes its glow's value, so it stays on its glow. Runs as a scroll-driven CSS animation (`.pm-parallax`) on the compositor where supported (Chrome, Edge, Safari 26+), with no script per frame; a `requestAnimationFrame` fallback elsewhere. Off with reduced motion. Pages without the attribute are unchanged.
+- **Scroll depth (new, visible change):** every glow group and the aura now scroll slower than the page, each moving down by scroll × its speed. Defaults: aura 0.5; glow groups 0.7, 0.6, 0.8, 0.65, 0.75, 0.6 in page order, repeating. Each glow's line pattern moves with its glow. A glow lower on a long page starts moving when it scrolls into view, so it is where it belongs when the reader reaches it. `data-parallax="0.3"` on a group, the aura or another decorative element sets its speed, `data-parallax="0"` keeps it still, and `<body data-parallax="off">` turns it off for a page. Runs as a scroll-driven CSS animation (`.pm-parallax`) on the compositor where supported (Chrome, Edge, Safari 26+), with no script per frame; a `requestAnimationFrame` fallback elsewhere. Off with reduced motion.
 - **Footer (visible change):** the standard footer has the page-color background, like the header, so the glows and lines stop at its top line instead of showing through.
-- Tried on the portfolio home page first (2026-12-05).
+- Tried on the portfolio home page first, then on every portfolio page (2026-12-05).
 
 ## v0.10.0 (2026-11-17)
 
