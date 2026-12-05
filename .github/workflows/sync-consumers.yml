@@ -1,0 +1,82 @@
+# When a release is published, update every product in consumers.json to it:
+# each product's `preview` branch gets the change (created from main if missing), then a preview -> main pull
+# request is opened, so nothing goes live until it's merged after a look at the product's preview build.
+# Needs the secret DS_SYNC_TOKEN: a fine-grained token limited to the product repos, with
+# Contents: read and write, and Pull requests: read and write.
+# Run it by hand from the Actions tab (Run workflow) to sync to a tag again, or as a dry run that changes nothing.
+name: sync-consumers
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release tag to sync to (e.g. v0.12.0)
+        required: true
+      dry_run:
+        description: Only list what would change
+        type: boolean
+        default: true
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      repos: ${{ steps.r.outputs.repos }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        run: echo "repos=$(node -e "console.log(JSON.stringify(require('./consumers.json').consumers.map(c=>c.repo)))")" >> "$GITHUB_OUTPUT"
+  sync:
+    needs: list
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: ${{ fromJson(needs.list.outputs.repos) }}
+    env:
+      VERSION: ${{ github.event.release.tag_name || inputs.version }}
+      DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+      GH_TOKEN: ${{ secrets.DS_SYNC_TOKEN }}
+    steps:
+      # the script and the product list from main; the files to ship from the release tag
+      - uses: actions/checkout@v4
+        with:
+          path: ds
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.version }}
+          path: rel
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check out the product's preview branch
+        run: |
+          git clone --quiet "https://x-access-token:${GH_TOKEN}@github.com/${{ matrix.repo }}.git" product
+          cd product
+          git config user.name "design-system sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin preview >/dev/null; then
+            git checkout --quiet -B preview origin/preview
+            git merge --quiet --no-edit origin/main   # bring preview up to date with main first
+          else
+            git checkout --quiet -b preview origin/main
+          fi
+      - name: Update to ${{ env.VERSION }}
+        run: |
+          flags=""; [ "$DRY" = "true" ] && flags="--dry-run"
+          node ds/scripts/sync-consumers.mjs --repo "${{ matrix.repo }}" --dir "$PWD/product" --version "$VERSION" --dist rel/dist --commit "$(git -C rel rev-parse --short HEAD)" $flags
+      - name: Commit, push and open the pull request
+        if: env.DRY != 'true'
+        run: |
+          cd product
+          if [ -z "$(git status --porcelain)" ]; then echo "Nothing to change."; exit 0; fi
+          git add -A
+          git commit --quiet -m "Design system ${VERSION}" -m "Updated by the design system's sync-consumers workflow. Changelog: https://github.com/perceptionmanager/design-system/releases/tag/${VERSION}"
+          git push --quiet origin preview
+          if [ -z "$(gh pr list --repo '${{ matrix.repo }}' --head preview --base main --state open --json number --jq '.[0].number')" ]; then
+            gh pr create --repo '${{ matrix.repo }}' --head preview --base main \
+              --title "Design system ${VERSION}" \
+              --body "Updates this product to design system ${VERSION}. Check the preview build before merging. Changelog: https://github.com/perceptionmanager/design-system/releases/tag/${VERSION}"
+          else
+            echo "A preview -> main pull request is already open; the new commit is on it."
+          fi
