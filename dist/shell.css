@@ -370,12 +370,25 @@
   }
   @keyframes pm-aura-spin { to { transform: rotate(360deg); } }
 
-  /* scroll depth (shell.js initParallax, opt-in with data-parallax): moves an element down by
-     (scroll × --pm-parallax-k) on the page's scroll timeline, run by the compositor. Only added where the browser
-     supports scroll-driven animations; elsewhere shell.js sets `translate` itself. The aura keeps its spin. */
-  @keyframes pm-parallax { from { translate: 0 0; } to { translate: 0 calc(var(--pm-parallax-k) * var(--pm-parallax-max, 0) * 1px); } }
-  .pm-parallax { animation: pm-parallax linear both; animation-timeline: scroll(root block); }
-  .pm-backdrop__aura.pm-parallax { animation: pm-aura-spin 34s linear infinite, pm-parallax linear both; animation-timeline: auto, scroll(root block); }
+  /* scroll depth (shell.js initParallax, on for every glow and the aura): moves an element down by
+     (scroll past --pm-parallax-start) × --pm-parallax-k on the page's scroll timeline, run by the compositor. Only
+     added where the browser supports scroll-driven animations; elsewhere shell.js sets `translate` itself.
+     The aura keeps its spin. */
+  /* scattered glows down long pages (shell.js initScatterGlows): hidden until they first come into view, then they
+     and their pattern (the element right after) fade in slowly. */
+  .pm-backdrop__scatter, .pm-backdrop__scatter + .pm-backdrop__lines { transition: opacity 2.6s ease; }
+  .pm-backdrop__scatter.pm-scatter-pending, .pm-backdrop__scatter.pm-scatter-pending + .pm-backdrop__lines { opacity: 0 !important; }
+  @keyframes pm-parallax { from { translate: 0 0; } to { translate: 0 calc(var(--pm-parallax-k) * (var(--pm-parallax-max, 0) - var(--pm-parallax-start, 0)) * 1px); } }
+  .pm-parallax {
+    animation: pm-parallax linear both;
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--pm-parallax-start, 0) * 1px) calc(var(--pm-parallax-max, 0) * 1px);
+  }
+  .pm-backdrop__aura.pm-parallax {
+    animation: pm-aura-spin 34s linear infinite, pm-parallax linear both;
+    animation-timeline: auto, scroll(root block);
+    animation-range: normal, calc(var(--pm-parallax-start, 0) * 1px) calc(var(--pm-parallax-max, 0) * 1px);
+  }
 
   /* a soft disc of page color that clears the grain around a glow */
   .pm-backdrop__clear {

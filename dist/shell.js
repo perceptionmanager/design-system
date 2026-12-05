@@ -4,7 +4,9 @@
      [data-menu-open] / [data-menu-close] / .pm-site-menu[data-menu]   mobile menu
      [data-theme-toggle]                                                theme switch (with the boot script in <head>, see docs/shell.md)
      [data-scroll-progress]                                             reading-progress bar under the header
-     [data-blob-group] > [data-blob-target]                             backdrop glows (placed once)
+     [data-blob-group] > [data-blob-target]                             backdrop glows (placed once); more added down long pages,
+                                                                        fading in as they come into view (data-scatter-glows="off")
+                                                                        and all scrolling slower than the page (data-parallax)
      .pm-backdrop__aura + .pm-backdrop__blob--coral/--cyan              engraved line pattern inside the glows
                                                                         (off when <body data-backdrop-lines="off">)
      [data-magnetic]                                                    buttons that lean toward the pointer
@@ -96,28 +98,30 @@ window.pmShell = (function () {
      glows cost nothing while the page is open. (Until v0.7.0 they drifted on a loop; data-dur-min / data-dur-max are
      no longer read.) With "reduce motion" on, the groups sit at the middle of their ranges.
      group.blobState (read-only) gives the placement, { tx, ty, scale, op, blur }, for page scripts. */
-  function initBlobDrift() {
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.querySelectorAll('[data-blob-group]').forEach(function (group) {
-      var tx = num(group, 'txRange', 150), ty = num(group, 'tyRange', 140);
-      var sc = [num(group, 'scaleMin', 0.55), num(group, 'scaleMax', 1.7)], op = [num(group, 'opMin', 0.14), num(group, 'opMax', 0.6)];
-      var st = reduced
-        ? { tx: 0, ty: 0, scale: (sc[0] + sc[1]) / 2, op: (op[0] + op[1]) / 2 }
-        : { tx: rand(-tx, tx), ty: rand(-ty, ty), scale: rand(sc[0], sc[1]), op: rand(op[0], op[1]) };
-      st.blur = Math.round((num(group, 'blurMin', 30) + num(group, 'blurMax', 130)) / 2);
-      group.querySelectorAll('[data-blob-target]').forEach(function (el) {
-        el.style.transform = 'translate(' + st.tx.toFixed(1) + 'px,' + st.ty.toFixed(1) + 'px) scale(' + st.scale.toFixed(3) + ')';
-        el.style.opacity = st.op.toFixed(3);
-        if (el.classList.contains('pm-backdrop__blob')) el.style.filter = 'blur(' + st.blur + 'px)';
-      });
-      Object.defineProperty(group, 'blobState', { configurable: true, get: function () { return st; } });
+  var blobReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function placeGroup(group) {
+    if (group.blobState) return;
+    var tx = num(group, 'txRange', 150), ty = num(group, 'tyRange', 140);
+    var sc = [num(group, 'scaleMin', 0.55), num(group, 'scaleMax', 1.7)], op = [num(group, 'opMin', 0.14), num(group, 'opMax', 0.6)];
+    var st = blobReduced
+      ? { tx: 0, ty: 0, scale: (sc[0] + sc[1]) / 2, op: (op[0] + op[1]) / 2 }
+      : { tx: rand(-tx, tx), ty: rand(-ty, ty), scale: rand(sc[0], sc[1]), op: rand(op[0], op[1]) };
+    st.blur = Math.round((num(group, 'blurMin', 30) + num(group, 'blurMax', 130)) / 2);
+    group.querySelectorAll('[data-blob-target]').forEach(function (el) {
+      el.style.transform = 'translate(' + st.tx.toFixed(1) + 'px,' + st.ty.toFixed(1) + 'px) scale(' + st.scale.toFixed(3) + ')';
+      el.style.opacity = st.op.toFixed(3);
+      if (el.classList.contains('pm-backdrop__blob')) el.style.filter = 'blur(' + st.blur + 'px)';
     });
+    Object.defineProperty(group, 'blobState', { configurable: true, get: function () { return st; } });
     function num(el, key, fallback) {
       var v = el.dataset[key];
       return v === undefined ? fallback : Number(v);
     }
   }
- 
+  function initBlobDrift() {
+    document.querySelectorAll('[data-blob-group]').forEach(placeGroup);
+  }
+
   /* ---- magnetic buttons (desktop / mouse only) ----
      A gentle nudge toward the pointer, not a pull: the button moves 14% of the
      pointer's offset from its centre, never more than 6px. Override per button
@@ -245,13 +249,15 @@ window.pmShell = (function () {
       return el;
     }
     var made = [];
-    document.querySelectorAll('.pm-backdrop__blob').forEach(function (blob) {
+    function addFor(blob) {
       var el = make(blob.classList.contains('pm-backdrop__blob--cyan') ? 'pm-backdrop__lines--cyan' : 'pm-backdrop__lines--coral');
       var group = blob.closest('[data-blob-group]') || blob.parentNode;   // beside the group, so the group's light-theme dimming doesn't apply twice
       group.parentNode.insertBefore(el, group.nextSibling); useTile(el);
       el.pmGlow = group;   // initParallax moves the pattern with its glow
-      made.push({ el: el, blob: blob });
-    });
+      made.push({ el: el, blob: blob, group: group });
+      return el;
+    }
+    document.querySelectorAll('.pm-backdrop__blob').forEach(addFor);
     var aura = document.querySelector('.pm-backdrop__aura');
     if (aura && aura.parentNode) { var a = make('pm-backdrop__lines--aura'); aura.parentNode.insertBefore(a, aura.nextSibling); useTile(a); a.pmGlow = aura; }
     function place() {
@@ -260,10 +266,11 @@ window.pmShell = (function () {
         m.el.style.display = '';
         var box = m.el.offsetParent || document.body;                       // positioned against this
         var r = m.blob.getBoundingClientRect(), h = box.getBoundingClientRect();
+        var dy = parallaxShift(m.group) - parallaxShift(m.el);   // the glow's scroll offset, less the one the pattern already has
         var size = Math.round(r.width * 1.44);                          // the lines reach a little past the glow
         m.el.style.width = m.el.style.height = size + 'px';
         m.el.style.left = Math.round(r.left - h.left + r.width / 2 - size / 2) + 'px';
-        m.el.style.top = Math.round(r.top - h.top + r.height / 2 - size / 2) + 'px';   // whole pixels keep the lines sharp
+        m.el.style.top = Math.round(r.top - h.top - dy + r.height / 2 - size / 2) + 'px';   // whole pixels keep the lines sharp
         var op = parseFloat(m.blob.style.opacity) || 0.35;
         m.el.style.setProperty('--i', Math.max(0.12, Math.min(1, (op - 0.08) / 0.5)).toFixed(3));
       });
@@ -271,6 +278,15 @@ window.pmShell = (function () {
     place();
     var t = 0;
     window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(place, 150); });
+    // for glows added after the page starts (initScatterGlows): their patterns
+    addLines = function (blobs) { var out = blobs.map(addFor); place(); return out; };
+  }
+  var addLines = function () { return []; };
+  // the scroll offset initParallax has given an element (its `translate`), so measuring can leave it out
+  function parallaxShift(el) {
+    if (!el) return 0;
+    var t = getComputedStyle(el).translate;
+    return t && t !== 'none' ? parseFloat(t.split(' ')[1] || 0) || 0 : 0;
   }
 
   /* ---- color-interpolation helper, used by pages that fade a value's
@@ -818,53 +834,159 @@ window.pmShell = (function () {
     });
   }
 
-  /* ---- scroll depth (parallax), opt-in ----
-     data-parallax="0.7" on a glow group ([data-blob-group]), on the aura, or on any decorative element makes it
-     scroll slower than the page: it moves down by (scroll × the value), so 0 scrolls with the page and 1 stays put.
-     Each glow's line pattern takes its glow's value, so the pattern stays on its glow. Page content should not use
-     it: blocks at different speeds close up on each other.
+  /* ---- scroll depth (parallax), on by default ----
+     Every glow group ([data-blob-group]) and the aura scroll slower than the page: each moves down by
+     (scroll × its speed), so 0 scrolls with the page and 1 stays put. Default speeds: the aura 0.5; glow groups take
+     0.7, 0.6, 0.8, 0.65, 0.75, 0.6 in page order (then repeat), so neighbours drift past each other.
+     data-parallax="0.3" on a group, the aura or any other decorative element sets its speed; data-parallax="0" keeps
+     it still; <body data-parallax="off"> turns the effect off for the page. Page content should not use it: blocks
+     at different speeds close up on each other.
+     Each glow's line pattern takes its glow's speed and start, so the pattern stays on its glow.
+     A glow lower on a long page starts moving when it scrolls into view (its top reaches the bottom of the window),
+     not from the top of the page, so it is still where it belongs when the reader gets there.
      Cost: where the browser has scroll-driven animations (Chrome, Edge, Safari 26+) the movement is a CSS animation
      on the scroll timeline (.pm-parallax in shell.css), run by the compositor: no script per frame and no style
-     recalculation while scrolling. Script sets each element's --pm-parallax-k once, and the page's scroll length
-     (--pm-parallax-max on <html>) when it changes. Elsewhere (Firefox) a requestAnimationFrame fallback writes
-     whole-pixel `translate` values, only when they change. `translate` stacks with each glow's placement
-     (transform) and the aura's spin. Off with reduced motion. */
+     recalculation while scrolling. Script sets each element's --pm-parallax-k and --pm-parallax-start, and the page's
+     scroll length (--pm-parallax-max on <html>), and again only when the page size changes. Elsewhere (Firefox) a
+     requestAnimationFrame fallback writes whole-pixel `translate` values, only when they change. `translate` stacks
+     with each glow's placement (transform) and the aura's spin. Off with reduced motion. */
+  var PARALLAX_GLOWS = [0.7, 0.6, 0.8, 0.65, 0.75, 0.6], PARALLAX_AURA = 0.5;
+  var addParallax = function () {};
   function initParallax() {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var items = [];
-    document.querySelectorAll('[data-parallax]').forEach(function (el) {
-      var k = parseFloat(el.getAttribute('data-parallax'));
-      if (k) items.push({ el: el, k: k });
-    });
-    document.querySelectorAll('.pm-backdrop__lines').forEach(function (el) {
-      var k = el.pmGlow && el.pmGlow.hasAttribute('data-parallax') ? parseFloat(el.pmGlow.getAttribute('data-parallax')) : 0;
-      if (k) items.push({ el: el, k: k });
-    });
-    if (!items.length) return;
-    var root = document.documentElement;
-    if (window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()')) {
-      items.forEach(function (o) { o.el.style.setProperty('--pm-parallax-k', o.k); o.el.classList.add('pm-parallax'); });
-      var max = -1;
-      var measure = function () {
-        var m = Math.max(0, root.scrollHeight - window.innerHeight);
-        if (m !== max) { max = m; root.style.setProperty('--pm-parallax-max', m); }
+    if (document.body.getAttribute('data-parallax') === 'off') return;
+    var root = document.documentElement, glows = [], n = 0, css = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()'));
+    function speed(el, fallback) {
+      return el.hasAttribute('data-parallax') ? parseFloat(el.getAttribute('data-parallax')) || 0 : fallback;
+    }
+    function register(el) {
+      if (el === document.body || el.pmParallax) return;
+      el.pmParallax = true;
+      var k = el.hasAttribute('data-blob-group') ? speed(el, PARALLAX_GLOWS[n++ % PARALLAX_GLOWS.length])
+        : el.classList.contains('pm-backdrop__aura') ? speed(el, PARALLAX_AURA) : speed(el, 0);
+      if (!k) return;
+      var g = { el: el, k: k, parts: [el], start: 0 };
+      // the glow's line patterns sit right after it (initBackdropLines)
+      for (var sib = el.nextElementSibling; sib && sib.classList.contains('pm-backdrop__lines'); sib = sib.nextElementSibling) if (sib.pmGlow === el) g.parts.push(sib);
+      glows.push(g);
+    }
+    // where each glow starts moving: 0 if it is in the first window, else when its top reaches the window's bottom.
+    // Measured without the parallax offset, so it holds after scrolling.
+    function topOf(g) {
+      var boxes = g.el.hasAttribute('data-blob-group') ? g.el.querySelectorAll('[data-blob-target]') : [g.el], top = Infinity;
+      for (var i = 0; i < boxes.length; i++) { var r = boxes[i].getBoundingClientRect(); if (r.width || r.height) top = Math.min(top, r.top); }
+      return top === Infinity ? 0 : top + (window.scrollY || 0) - parallaxShift(g.el);
+    }
+    var max = 0;
+    function measure() {
+      max = Math.max(0, root.scrollHeight - window.innerHeight);
+      glows.forEach(function (g) { g.start = Math.min(Math.max(0, Math.round(topOf(g) - window.innerHeight)), Math.max(0, max - 1)); });
+    }
+    var refresh;
+    if (css) {
+      var write = function () {
+        measure();
+        root.style.setProperty('--pm-parallax-max', max);
+        glows.forEach(function (g) {
+          g.parts.forEach(function (el) {
+            el.style.setProperty('--pm-parallax-k', g.k); el.style.setProperty('--pm-parallax-start', g.start);
+            el.classList.add('pm-parallax');
+          });
+        });
       };
-      measure();
-      window.addEventListener('resize', measure, { passive: true });
-      if (window.ResizeObserver) new ResizeObserver(measure).observe(document.body);   // content that opens later makes the page longer
-      return;
+      var size = '';
+      var check = function () { var s = root.scrollHeight + 'x' + window.innerHeight + 'x' + window.innerWidth; if (s !== size) { size = s; write(); } };
+      window.addEventListener('resize', check, { passive: true });
+      window.addEventListener('load', check);
+      if (window.ResizeObserver) new ResizeObserver(check).observe(document.body);   // content that opens later makes the page longer
+      refresh = function () { size = ''; check(); };
+    } else {
+      var last = [], ticking = false;
+      var update = function () {
+        ticking = false;
+        var y = window.scrollY || 0, i = 0;
+        glows.forEach(function (g) {
+          var v = Math.round(g.k * Math.max(0, y - g.start));
+          g.parts.forEach(function (el) { if (v !== last[i]) { last[i] = v; el.style.translate = '0 ' + v + 'px'; } i++; });
+        });
+      };
+      refresh = function () { glows.forEach(function (g) { g.parts.forEach(function (el) { el.style.translate = ''; }); }); measure(); last = []; update(); };
+      window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+      window.addEventListener('resize', refresh, { passive: true });
+      window.addEventListener('load', refresh);
     }
-    var last = [], ticking = false;
-    function update() {
-      ticking = false;
-      var y = window.scrollY || 0;
-      for (var i = 0; i < items.length; i++) {
-        var v = Math.round(y * items[i].k);
-        if (v !== last[i]) { last[i] = v; items[i].el.style.translate = '0 ' + v + 'px'; }
+    document.querySelectorAll('.pm-page [data-blob-group], .pm-backdrop__aura, .pm-page [data-parallax]').forEach(register);
+    refresh();
+    addParallax = function (els) { els.forEach(register); refresh(); };
+  }
+
+  /* ---- scattered glows down long pages, on by default ----
+     The backdrop's own glows sit at the top of the page, so further down a long page the background was plain.
+     Below the first window, glows are added down the page at random: one every 0.7 to 1.1 window heights, on
+     alternating sides (mostly off the content column), coral or cyan, each with its dot-and-dash pattern. They are
+     quieter than the top glows (strength 0.10 to 0.26), scroll at 0.35 (initParallax), and fade in slowly
+     (2.6s, shell.css) the first time they come into view. A stretch that already has a glow (a page's own, like the
+     portfolio's page-glows.js) gets none. Topped up once more on load, when images may have made the page longer.
+     <body data-scatter-glows="off"> turns it off for a page. Reduced motion: shown at once, no fade. */
+  var SCATTER = { first: 1.0, stepMin: 0.7, stepMax: 1.1, clear: 0.45, opMin: 0.1, opMax: 0.26, speed: 0.35 };
+  function initScatterGlows() {
+    var page = document.querySelector('.pm-page');
+    if (!page || document.body.getAttribute('data-scatter-glows') === 'off') return;
+    if (!page.querySelector('[data-blob-group]')) return;   // a page without the backdrop gets no extra glows
+    var side = Math.random() < 0.5 ? -1 : 1, lastColor = '', filled = 0;
+    var io = !blobReduced && window.IntersectionObserver ? new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        var g = e.target.closest('.pm-backdrop__scatter');
+        if (g) g.classList.remove('pm-scatter-pending');
+      });
+    }, { rootMargin: '0px 0px -12% 0px' }) : null;
+    function existing() {
+      var pr = page.getBoundingClientRect(), ys = [];
+      page.querySelectorAll('[data-blob-group] [data-blob-target]').forEach(function (b) {
+        var r = b.getBoundingClientRect(); if (r.width) ys.push(r.top - pr.top + r.height / 2 - parallaxShift(b.closest('[data-blob-group]')));
+      });
+      return ys;
+    }
+    function fill() {
+      var vh = window.innerHeight, vw = page.clientWidth, end = page.scrollHeight - vh * 0.35;
+      var taken = existing(), made = [], anchor = page.querySelector('.pm-site-header') || page.firstChild;
+      var y = Math.max(filled, vh * SCATTER.first) + rand(0, vh * 0.3);
+      while (y < end) {
+        var near = taken.some(function (t) { return Math.abs(t - y) < vh * SCATTER.clear; });
+        if (!near) {
+          var size = Math.round(Math.min(rand(300, 480), vw * 0.8));
+          var color = lastColor === 'coral' ? 'cyan' : lastColor === 'cyan' ? 'coral' : (Math.random() < 0.5 ? 'coral' : 'cyan');
+          lastColor = color; side = -side;
+          var cx = side < 0 ? rand(-0.06, 0.2) * vw : rand(0.8, 1.06) * vw;
+          var g = document.createElement('div');
+          g.className = 'pm-backdrop__scatter' + (io ? ' pm-scatter-pending' : '');
+          g.setAttribute('aria-hidden', 'true'); g.setAttribute('data-blob-group', ''); g.setAttribute('data-parallax', String(SCATTER.speed));
+          [['tx-range', 60], ['ty-range', 40], ['scale-min', 0.85], ['scale-max', 1.2], ['blur-min', 60], ['blur-max', 110],
+           ['op-min', SCATTER.opMin], ['op-max', SCATTER.opMax]].forEach(function (a) { g.setAttribute('data-' + a[0], a[1]); });
+          var b = document.createElement('div');
+          b.className = 'pm-backdrop__blob pm-backdrop__blob--' + color; b.setAttribute('data-blob-target', '');
+          b.style.cssText = 'width:' + size + 'px;height:' + size + 'px;top:' + Math.round(y - size / 2) + 'px;left:' + Math.round(cx - size / 2) + 'px';
+          g.appendChild(b); page.insertBefore(g, anchor);
+          placeGroup(g); made.push(b); taken.push(y);
+          if (io) io.observe(b);
+        }
+        y += vh * rand(SCATTER.stepMin, SCATTER.stepMax);
       }
+      filled = Math.max(filled, end);
+      return made;
     }
-    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    update();
+    fill();
+    // after load (images in), top up any new length; the shell's other parts have run by then
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        var more = fill();
+        if (!more.length) return;
+        addLines(more);
+        addParallax(more.map(function (b) { return b.parentNode; }));
+      }, 200);
+    });
   }
 
   var started = false;
@@ -875,6 +997,7 @@ window.pmShell = (function () {
     initMobileMenu();
     initThemeToggle();
     initScrollProgress();
+    initScatterGlows();
     initBlobDrift();
     initMagnetic();
     initMailtoCopy();
