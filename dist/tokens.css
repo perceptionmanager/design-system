@@ -23,9 +23,12 @@
     /* color.coral */
     --pm-color-coral-300: #ff9c5b;
     --pm-color-coral-500: #ff6a4c;
+    --pm-color-coral-600: #f2603f;
     --pm-color-coral-700: #c43a1c;
     /* color.cyan */
     --pm-color-cyan-400: #45e0ff;
+    --pm-color-cyan-500: #22a6c4;
+    --pm-color-cyan-700: #0782a0;
     --pm-color-cyan-800: #08697f;
     /* color.green */
     --pm-color-green-400: #4ade80;
@@ -207,6 +210,12 @@
     --pm-color-status-warning-border: var(--pm-color-alpha-amber-a35);
     /* color.focus */
     --pm-color-focus-ring: var(--pm-color-cyan-400);
+    /* color.chart */
+    --pm-color-chart-series-1: var(--pm-color-cyan-500);
+    --pm-color-chart-series-2: var(--pm-color-coral-600);
+    --pm-color-chart-reference: var(--pm-color-text-tertiary);
+    --pm-color-chart-grid: var(--pm-color-border-subtle);
+    --pm-color-chart-track: var(--pm-color-surface-tint-strong);
     /* gradient */
     --pm-gradient-brand: linear-gradient(100deg, var(--pm-color-coral-500) 0%, var(--pm-color-coral-300) 35%, var(--pm-color-cyan-400) 100%);
     /* typography */
@@ -405,6 +414,8 @@
     --pm-color-status-warning-subtle: var(--pm-color-alpha-amber-700-a10);
     --pm-color-status-warning-border: var(--pm-color-alpha-amber-700-a35);
     --pm-color-focus-ring: var(--pm-color-cyan-800);
+    --pm-color-chart-series-1: var(--pm-color-cyan-700);
+    --pm-color-chart-series-2: var(--pm-color-coral-700);
     --pm-shadow-elevation-1: 0 10px 30px -12px var(--pm-color-alpha-ink-a18);
     --pm-shadow-elevation-2: 0 10px 30px var(--pm-color-alpha-ink-a12);
     --pm-shadow-elevation-3: 0 20px 60px var(--pm-color-alpha-ink-a18);

@@ -64,6 +64,9 @@ for (const [modeName, view] of [['dark', tokens], ...[...modes].map(([m, o]) => 
   gates.push(['color.text.on-accent', 'color.accent.primary', 4.5, '1.4.3 text']);
   gates.push(['color.text.on-accent', 'color.accent.secondary', 4.5, '1.4.3 text']);
   for (const s of SURFACES) gates.push(['color.focus.ring', s, 3, '1.4.11 non-text']);
+  for (const mark of ['color.chart.series-1', 'color.chart.series-2', 'color.chart.reference']) {
+    for (const s of SURFACES) gates.push([mark, s, 3, '1.4.11 non-text']);
+  }
   // form controls: the edge and the checked state must read against every surface, including the sunken code field
   for (const s of [...SURFACES, 'color.surface.sunken']) {
     gates.push(['field.border', s, 3, '1.4.11 non-text']);

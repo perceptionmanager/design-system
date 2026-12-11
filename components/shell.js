@@ -10,6 +10,8 @@
      .pm-backdrop__aura + .pm-backdrop__blob--coral/--cyan              engraved line pattern inside the glows
                                                                         (off when <body data-backdrop-lines="off">)
      [data-magnetic]                                                    buttons that lean toward the pointer
+     .pm-help > .pm-help__btn + .pm-help__card                         contextual help: pin open on click or tap, Escape closes,
+                                                                        kept inside the window (see docs/help.md)
      a[href^="mailto:"]                                                 copy the address too, and say so
      .pm-page h1                                                        title build-up, word by word in dots and lines
                                                                         (<html class="pm-title-pending"> hides it before first paint)
@@ -989,6 +991,70 @@ window.pmShell = (function () {
     });
   }
 
+
+  /* ---- contextual help (.pm-help): click or tap pins a card open; Escape or a click elsewhere closes it.
+     Hover and keyboard focus open it through CSS. An open card is kept inside the window. Works for helps
+     added after load (event delegation). */
+  function initHelp() {
+    function cardOf(help) { return help && help.querySelector(':scope > .pm-help__card'); }
+    function fit(help) {
+      var card = cardOf(help); if (!card) return;
+      card.style.removeProperty('--pm-help-x');
+      if (!help.dataset.helpPlace) help.dataset.helpPlace = help.classList.contains('pm-help--above') ? 'above' : 'below';
+      help.classList.toggle('pm-help--above', help.dataset.helpPlace === 'above');
+      var base = help.classList.contains('pm-help--center') ? -card.offsetWidth / 2 : 0;
+      requestAnimationFrame(function () {
+        var r = card.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, pad = 16, dx = 0;
+        if (r.right > vw - pad) dx = vw - pad - r.right;
+        if (r.left + dx < pad) dx = pad - r.left;
+        if (dx) card.style.setProperty('--pm-help-x', (base + dx) + 'px');
+        var hr = help.getBoundingClientRect();
+        if (r.bottom > vh - pad && hr.top > r.height + pad) help.classList.add('pm-help--above');
+      });
+    }
+    function close(help) {
+      help.classList.remove('is-open');
+      help.querySelectorAll('.pm-help__btn').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+    }
+    function closeAll(except) { document.querySelectorAll('.pm-help.is-open').forEach(function (h) { if (h !== except) close(h); }); }
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('.pm-help__btn');
+      if (btn) {
+        var help = btn.closest('.pm-help'); if (!help) return;
+        e.preventDefault(); e.stopPropagation();
+        var open = !help.classList.contains('is-open');
+        closeAll(help);
+        help.classList.remove('is-dismissed');
+        if (open) { help.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); fit(help); } else close(help);
+        return;
+      }
+      if (!e.target.closest('.pm-help__card')) closeAll();
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var target = document.querySelector('.pm-help.is-open') || (document.activeElement && document.activeElement.closest && document.activeElement.closest('.pm-help'));
+      document.querySelectorAll('.pm-help__btn:hover').forEach(function (h) { target = target || h.closest('.pm-help'); });
+      closeAll();
+      if (!target) return;
+      target.classList.add('is-dismissed');
+      if (target.contains(document.activeElement)) { var b = target.querySelector('.pm-help__btn'); if (b) b.focus(); }
+    });
+    document.addEventListener('focusout', function (e) {
+      var help = e.target.closest && e.target.closest('.pm-help.is-dismissed');
+      if (help && !help.contains(e.relatedTarget)) help.classList.remove('is-dismissed');
+    });
+    document.addEventListener('pointerout', function (e) {
+      var help = e.target.closest && e.target.closest('.pm-help.is-dismissed');
+      if (help && !help.contains(e.relatedTarget)) help.classList.remove('is-dismissed');
+    });
+    ['pointerover', 'focusin'].forEach(function (type) {
+      document.addEventListener(type, function (e) {
+        var btn = e.target.closest && e.target.closest('.pm-help__btn');
+        if (btn) fit(btn.closest('.pm-help'));
+      });
+    });
+  }
+
   var started = false;
   function init() {
     if (started) return;
@@ -1007,6 +1073,7 @@ window.pmShell = (function () {
     initSerifTitles();
     initImageModal();
     initImageZoom();
+    initHelp();
     // the shared stat bar's figures pop in when it scrolls into view; a page that fills them later marks the bar
     // data-num-pop="manual" and calls pmShell.numPop(bar, '.pm-stat__value') once the numbers are in
     document.querySelectorAll('.pm-page .pm-stat-bar:not([data-num-pop="manual"])').forEach(function (bar) { numPop(bar, '.pm-stat__value'); });

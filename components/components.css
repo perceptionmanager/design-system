@@ -650,4 +650,61 @@
     .pm-spinner { border-color: GrayText; border-top-color: CanvasText; }
     .pm-modal__close, .pm-modal__panel { border-color: CanvasText; }
   }
+
+  /* ---- Contextual help ---- */
+  /* An info icon that opens a short plain-language card. Markup (docs/help.md):
+       <span class="pm-help">
+         <button class="pm-help__btn" type="button" aria-expanded="false" aria-controls="help-x" aria-label="About …">
+           <svg class="pm-icon" aria-hidden="true"><use href="icons.svg#pm-icon-info"/></svg></button>
+         <div class="pm-help__card" id="help-x" role="tooltip"><p class="pm-help__title">…</p><p>…</p></div>
+       </span>
+     The button can sit anywhere inside .pm-help; the card must be a direct child. Opens on hover or keyboard focus,
+     stays open on click or tap; Escape or a click elsewhere closes it (shell.js). Card placement: start of the
+     .pm-help box by default; --center, --end, --above change it, and shell.js keeps an open card inside the window. */
+  .pm-help { position: relative; display: inline-flex; vertical-align: middle; }
+  .pm-help__btn, :is(button, [role="button"]):has(.pm-icon use[href$="#pm-icon-info"]) { cursor: help; }
+  .pm-help__btn {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: var(--pm-space-6); height: var(--pm-space-6); margin: 0; padding: 0;
+    border: 0; border-radius: var(--pm-radius-full); background: transparent;
+    color: var(--pm-color-text-secondary); font-size: var(--pm-font-size-16);
+    transition: color var(--pm-duration-fast) ease, background var(--pm-duration-fast) ease;
+  }
+  .pm-help__btn:hover, .pm-help__btn[aria-expanded="true"] { color: var(--pm-color-text-accent-secondary); background: var(--pm-color-surface-tint-strong); }
+  .pm-help__btn:focus-visible { outline: var(--pm-focus-ring-width) solid var(--pm-color-focus-ring); outline-offset: var(--pm-focus-ring-offset); }
+  .pm-help__btn .pm-icon { width: 1em; height: 1em; }
+
+  .pm-help__card {
+    --pm-help-x: 0px;
+    position: absolute; top: calc(100% + var(--pm-space-2)); left: 0; z-index: var(--pm-z-nav);
+    box-sizing: border-box; width: max-content; max-width: min(400px, calc(100vw - 2 * var(--pm-space-4)));
+    padding: var(--pm-space-4) var(--pm-space-5);
+    background: var(--pm-color-surface-card); border: 1px solid var(--pm-color-border-strong);
+    border-radius: var(--pm-radius-lg); box-shadow: var(--pm-shadow-elevation-2);
+    /* the card never inherits the look of whatever it sits in (a no-wrap label, caps, a bold or centered heading) */
+    white-space: normal; text-align: left; text-transform: none; letter-spacing: normal; font-family: var(--pm-font-family-sans);
+    font-size: var(--pm-font-size-14); font-weight: var(--pm-font-weight-regular); font-style: normal;
+    line-height: var(--pm-font-line-height-normal); color: var(--pm-color-text-primary); cursor: default;
+    visibility: hidden; opacity: 0; transform: translate(var(--pm-help-x), 4px);
+    transition: opacity var(--pm-duration-fast) ease, transform var(--pm-duration-fast) ease, visibility 0s linear calc(var(--pm-duration-fast) + 120ms);
+  }
+  .pm-help--center > .pm-help__card { left: 50%; --pm-help-x: -50%; }
+  .pm-help--end > .pm-help__card { left: auto; right: 0; }
+  .pm-help--above > .pm-help__card { top: auto; bottom: calc(100% + var(--pm-space-2)); }
+  .pm-help:has(.pm-help__btn:hover, .pm-help__btn:focus-visible) > .pm-help__card,
+  .pm-help > .pm-help__card:hover, .pm-help.is-open > .pm-help__card {
+    visibility: visible; opacity: 1; transform: translate(var(--pm-help-x), 0); transition-delay: 0s;
+  }
+  .pm-help:has(.pm-help__btn:hover, .pm-help__btn:focus-visible, > .pm-help__card:hover), .pm-help.is-open { z-index: var(--pm-z-nav); }
+  /* closed with Escape: stays closed while focus is back on the button, until the pointer or focus leaves */
+  .pm-help.is-dismissed:not(.is-open) > .pm-help__card.pm-help__card { visibility: hidden; opacity: 0; transition: none; }
+  .pm-help__card > * { margin: 0; }
+  .pm-help__card > * + * { margin-top: var(--pm-space-2); }
+  .pm-help__title { font-size: var(--pm-type-small-size); color: var(--pm-color-text-secondary); }
+  .pm-help__card > .pm-help__title + * { margin-top: var(--pm-space-3); }
+  .pm-help__list { padding-left: var(--pm-space-5); display: grid; gap: var(--pm-space-2); }
+  .pm-help__list li span { display: block; font-size: var(--pm-type-small-size); color: var(--pm-color-text-secondary); }
+  .pm-help__card > .pm-help__foot { margin-top: var(--pm-space-3); padding-top: var(--pm-space-3); border-top: 1px solid var(--pm-color-border-subtle); font-size: var(--pm-type-small-size); line-height: var(--pm-type-small-line-height); color: var(--pm-color-text-secondary); }
+  .pm-help__card strong { font-weight: var(--pm-font-weight-semibold); }
+  @media (prefers-reduced-motion: reduce) { .pm-help__card, .pm-help__btn { transition: none; } }
 }

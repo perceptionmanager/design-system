@@ -207,6 +207,19 @@
       "hex": "#ff6a4c"
     }
   },
+  "color.coral.600": {
+    "type": "color",
+    "tier": "primitives",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.949,
+        0.3765,
+        0.2471
+      ],
+      "hex": "#f2603f"
+    }
+  },
   "color.coral.700": {
     "type": "color",
     "tier": "primitives",
@@ -231,6 +244,32 @@
         1
       ],
       "hex": "#45e0ff"
+    }
+  },
+  "color.cyan.500": {
+    "type": "color",
+    "tier": "primitives",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1333,
+        0.651,
+        0.7686
+      ],
+      "hex": "#22a6c4"
+    }
+  },
+  "color.cyan.700": {
+    "type": "color",
+    "tier": "primitives",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0275,
+        0.5098,
+        0.6275
+      ],
+      "hex": "#0782a0"
     }
   },
   "color.cyan.800": {
@@ -2116,6 +2155,78 @@
       "hex": "#45e0ff"
     },
     "aliasOf": "color.cyan.400"
+  },
+  "color.chart.series-1": {
+    "type": "color",
+    "tier": "semantic",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1333,
+        0.651,
+        0.7686
+      ],
+      "hex": "#22a6c4"
+    },
+    "aliasOf": "color.cyan.500"
+  },
+  "color.chart.series-2": {
+    "type": "color",
+    "tier": "semantic",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.949,
+        0.3765,
+        0.2471
+      ],
+      "hex": "#f2603f"
+    },
+    "aliasOf": "color.coral.600"
+  },
+  "color.chart.reference": {
+    "type": "color",
+    "tier": "semantic",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5451,
+        0.5765,
+        0.6314
+      ],
+      "hex": "#8b93a1"
+    },
+    "aliasOf": "color.text.tertiary"
+  },
+  "color.chart.grid": {
+    "type": "color",
+    "tier": "semantic",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff",
+      "alpha": 0.1
+    },
+    "aliasOf": "color.border.subtle"
+  },
+  "color.chart.track": {
+    "type": "color",
+    "tier": "semantic",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff",
+      "alpha": 0.06
+    },
+    "aliasOf": "color.surface.tint-strong"
   },
   "gradient.brand": {
     "type": "gradient",
@@ -4281,6 +4392,32 @@
           "hex": "#08697f"
         },
         "aliasOf": "color.cyan.800"
+      },
+      "color.chart.series-1": {
+        "type": "color",
+        "value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0275,
+            0.5098,
+            0.6275
+          ],
+          "hex": "#0782a0"
+        },
+        "aliasOf": "color.cyan.700"
+      },
+      "color.chart.series-2": {
+        "type": "color",
+        "value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7686,
+            0.2275,
+            0.1098
+          ],
+          "hex": "#c43a1c"
+        },
+        "aliasOf": "color.coral.700"
       },
       "shadow.elevation-1": {
         "type": "shadow",

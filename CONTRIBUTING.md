@@ -63,4 +63,4 @@ Nothing is removed in the release that deprecates it.
 1. `npm run check` passes on `main`.
 2. `CHANGELOG.md` has an entry for the version, with the date.
 3. Tag the commit and push the tag.
-4. Update each product's pinned tag one at a time, and check it before moving to the next.
+4. Publishing the release on GitHub starts `.github/workflows/sync-consumers.yml`: every product in `consumers.json` gets the new version on its `preview` branch and a `preview` → `main` pull request. Check each product's preview build, then merge its pull request. A product that keeps its own copy of the files is listed with the files to copy; add new products to `consumers.json`. To re-run or try it first, use **Actions → sync-consumers → Run workflow** (dry run is on by default). The workflow needs the `DS_SYNC_TOKEN` secret (a fine-grained token for the product repos with Contents and Pull requests set to read and write).
