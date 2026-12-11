@@ -26,6 +26,7 @@ docs/feedback.md           ← badge, status, alert, loading and meter markup
 docs/modal.md              ← image and panel modal
 docs/layout.md             ← base reset and Lab page layout
 docs/charts.md             ← chart color tokens and chart rules
+docs/help.md               ← contextual help: info icon and card
 integrations/              ← Kiro steering rules to copy into each product repo
 ```
 

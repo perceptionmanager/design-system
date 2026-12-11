@@ -6,6 +6,13 @@ Breaking changes are marked **Breaking**. Products pin a tag; see `CONTRIBUTING.
 
 - **Release automation:** publishing a release updates every product in `consumers.json` on its `preview` branch and opens a pull request (`.github/workflows/sync-consumers.yml`, `scripts/sync-consumers.mjs`). Needs the `DS_SYNC_TOKEN` secret.
 
+## v0.14.0 (2026-12-11)
+
+- **Contextual help (new):** `.pm-help` with `.pm-help__btn` (info icon button) and `.pm-help__card` (the card), plus `__title`, `__list` and `__foot`. `shell.js` pins a card open on click or tap, closes it on Escape or a click elsewhere, and keeps an open card inside the window (flipping it above when there is no room below). Markup and rules in `docs/help.md`.
+- **Question-mark cursor:** `.pm-help__btn`, and any button whose icon is `#pm-icon-info`, shows `cursor: help`.
+- **The card never inherits its surroundings:** wrapping, alignment, case, spacing and weight are reset, so a card inside a no-wrap label no longer runs out of its box.
+- Replaces four local versions: the portfolio's flow and chart cards (`.ev-info-btn` / `.ev-pop`), the home AI field's help tip, the catering catalog's chart info cards and the job finder's section help.
+
 ## v0.13.0 (2026-12-11)
 
 - **Chart tokens (new):** `--pm-color-chart-series-1` (cyan), `--pm-color-chart-series-2` (coral), `--pm-color-chart-reference`, `--pm-color-chart-grid` and `--pm-color-chart-track`, with light-theme values for both series. New primitives `cyan.500`, `cyan.700` and `coral.600`. `npm run validate` now checks the series and reference colors at 3:1 against every surface in both themes. Rules and usage in `docs/charts.md`.

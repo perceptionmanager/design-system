@@ -177,3 +177,11 @@ Alex: "In the future any charts need to use the design system tokens." The syste
 - **Light needs its own steps.** `cyan.400` is 1.6:1 on a white card and `coral.500` is 2.8:1, so the portfolio's charts were below the 3:1 non-text minimum in light. Light uses `cyan.700` and `coral.700`.
 - **Dark bars get slightly softer.** `cyan.500` replaces the brighter `cyan.400` for data, which stays the brand and focus color. Keeping both series in one lightness band means neither reads as more important by brightness alone.
 - **Two series only.** A third is added here, validated, when a chart needs it, rather than picked on a page.
+
+## 2026-12-11: Contextual help joins the system (v0.14.0)
+Alex: "make sure that on hover to contextual help icon cursor has a question mark always" and "make sure that we use consistent contextual help popup windows ... Let's define it in the design system."
+- **Audit:** four local versions across two products. Cursor: the portfolio's flow and chart cards used `help` (31 icons on 5 pages), the home AI field `default`, the catering catalog `pointer`, the job finder `default`. The cards differed in width, padding, radius, surface and how they opened (CSS hover in two, a script with `hidden` in one, a script with a class in one).
+- **One component, behavior in shell.js:** every page already loads `shell.js`, so the open/close logic lives there once, by event delegation, which also covers cards built by scripts after load.
+- **The card is placed against its wrapper, and the button can sit anywhere inside it.** The portfolio's flow steps put the icon inside a step box and the card under the whole step; requiring button and card to be siblings would have forced a different layout.
+- **The card resets inherited text styles.** The SUS chart's reference label is `white-space: nowrap`, and its card inherited that and ran out of the box.
+- **Cursor catch-all:** a button whose icon is the info icon gets `cursor: help` even without the class, so a future local version still shows the question mark. Product CSS loaded outside the layers can still override it; the rule in `docs/help.md` is not to.
