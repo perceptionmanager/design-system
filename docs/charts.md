@@ -22,5 +22,5 @@ The two series colors are a validated categorical pair: same lightness band, eno
 - **Never color alone.** Two or more series get direct labels or a legend.
 - **Status colors stay for status.** Do not use `status.*` as series colors.
 - **Two layouts.** Each chart has a horizontal layout for laptop and a vertical one for phones (below 860px).
-- **Explain each block.** Each block or series has an info icon that opens a plain-language hover card. The card opens from the icon only, on hover, focus or tap.
+- **Explain each block.** Each block or series has the contextual help component (`.pm-help`, see `docs/help.md`): an info icon that opens a plain-language card, from the icon only.
 - **Accessible name.** The chart wrapper has `role="img"` and an `aria-label` that states the data in words.

@@ -9,6 +9,7 @@ Breaking changes are marked **Breaking**. Products pin a tag; see `CONTRIBUTING.
 ## v0.14.0 (2026-12-11)
 
 - **Contextual help (new):** `.pm-help` with `.pm-help__btn` (info icon button) and `.pm-help__card` (the card), plus `__title`, `__list` and `__foot`. `shell.js` pins a card open on click or tap, closes it on Escape or a click elsewhere, and keeps an open card inside the window (flipping it above when there is no room below). Markup and rules in `docs/help.md`.
+- **Escape:** closes the card and returns focus to the button without reopening it; it opens again once the pointer or focus leaves and comes back.
 - **Question-mark cursor:** `.pm-help__btn`, and any button whose icon is `#pm-icon-info`, shows `cursor: help`.
 - **The card never inherits its surroundings:** wrapping, alignment, case, spacing and weight are reset, so a card inside a no-wrap label no longer runs out of its box.
 - Replaces four local versions: the portfolio's flow and chart cards (`.ev-info-btn` / `.ev-pop`), the home AI field's help tip, the catering catalog's chart info cards and the job finder's section help.

@@ -696,6 +696,8 @@
     visibility: visible; opacity: 1; transform: translate(var(--pm-help-x), 0); transition-delay: 0s;
   }
   .pm-help:has(.pm-help__btn:hover, .pm-help__btn:focus-visible, > .pm-help__card:hover), .pm-help.is-open { z-index: var(--pm-z-nav); }
+  /* closed with Escape: stays closed while focus is back on the button, until the pointer or focus leaves */
+  .pm-help.is-dismissed:not(.is-open) > .pm-help__card.pm-help__card { visibility: hidden; opacity: 0; transition: none; }
   .pm-help__card > * { margin: 0; }
   .pm-help__card > * + * { margin-top: var(--pm-space-2); }
   .pm-help__title { font-size: var(--pm-type-small-size); color: var(--pm-color-text-secondary); }

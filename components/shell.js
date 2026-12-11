@@ -1024,6 +1024,7 @@ window.pmShell = (function () {
         e.preventDefault(); e.stopPropagation();
         var open = !help.classList.contains('is-open');
         closeAll(help);
+        help.classList.remove('is-dismissed');
         if (open) { help.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); fit(help); } else close(help);
         return;
       }
@@ -1031,9 +1032,20 @@ window.pmShell = (function () {
     }, true);
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      var open = document.querySelector('.pm-help.is-open');
+      var target = document.querySelector('.pm-help.is-open') || (document.activeElement && document.activeElement.closest && document.activeElement.closest('.pm-help'));
+      document.querySelectorAll('.pm-help__btn:hover').forEach(function (h) { target = target || h.closest('.pm-help'); });
       closeAll();
-      if (open && open.contains(document.activeElement)) { var b = open.querySelector('.pm-help__btn'); if (b) b.focus(); }
+      if (!target) return;
+      target.classList.add('is-dismissed');
+      if (target.contains(document.activeElement)) { var b = target.querySelector('.pm-help__btn'); if (b) b.focus(); }
+    });
+    document.addEventListener('focusout', function (e) {
+      var help = e.target.closest && e.target.closest('.pm-help.is-dismissed');
+      if (help && !help.contains(e.relatedTarget)) help.classList.remove('is-dismissed');
+    });
+    document.addEventListener('pointerout', function (e) {
+      var help = e.target.closest && e.target.closest('.pm-help.is-dismissed');
+      if (help && !help.contains(e.relatedTarget)) help.classList.remove('is-dismissed');
     });
     ['pointerover', 'focusin'].forEach(function (type) {
       document.addEventListener(type, function (e) {
