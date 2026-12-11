@@ -17,7 +17,7 @@ The two series colors are a validated categorical pair: same lightness band, eno
 ## Rules
 
 - **Fixed order.** Series 1, then series 2. A chart that needs more than two series needs a new validated step here first, not a color picked on the page.
-- **Color follows the thing, not its rank.** A bar that crosses a target keeps its series; mark the crossing with the reference line and a label.
+- **Color follows the thing, not its rank.** A series keeps its color when a filter or sort changes. One exception: a single-series bar chart may use series 2 for values below a target, when the reference line and labels make that clear.
 - **Text uses text tokens.** Labels, values and legends use `text.primary`, `text.secondary` or `text.tertiary`, never a series color. The accent text tokens are fine for one highlighted label.
 - **Never color alone.** Two or more series get direct labels or a legend.
 - **Status colors stay for status.** Do not use `status.*` as series colors.
