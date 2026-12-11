@@ -170,3 +170,10 @@ Alex asked for the Lab tools to be treated the same way as the rest of the portf
 - **Steps on the baseline:** the title read as floating above its number when aligned to the circle's top.
 - Values (timings, dot spacing, mark sizes) were tuned by eye on the portfolio and stay raw, like the backdrop.
 
+
+## 2026-12-11: Chart tokens (v0.13.0)
+Alex: "In the future any charts need to use the design system tokens." The system had no chart colors, so each page picked its own: the portfolio's bar charts used the `cyan.400` and `coral.500` primitives directly, and the catering catalog defined four hex values in its own stylesheet.
+- **The catalog's pair is the system's pair.** It had already been checked for lightness band, chroma, color-blind separation and 3:1 contrast in each theme. Rechecked against all three surfaces in both themes before adoption.
+- **Light needs its own steps.** `cyan.400` is 1.6:1 on a white card and `coral.500` is 2.8:1, so the portfolio's charts were below the 3:1 non-text minimum in light. Light uses `cyan.700` and `coral.700`.
+- **Dark bars get slightly softer.** `cyan.500` replaces the brighter `cyan.400` for data, which stays the brand and focus color. Keeping both series in one lightness band means neither reads as more important by brightness alone.
+- **Two series only.** A third is added here, validated, when a chart needs it, rather than picked on a page.

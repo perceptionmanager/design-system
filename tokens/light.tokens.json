@@ -132,6 +132,14 @@
       "ring": {
         "$value": "{color.cyan.800}"
       }
+    },
+    "chart": {
+      "series-1": {
+        "$value": "{color.cyan.700}"
+      },
+      "series-2": {
+        "$value": "{color.coral.700}"
+      }
     }
   },
   "shadow": {

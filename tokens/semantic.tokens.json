@@ -164,6 +164,29 @@
       "ring": {
         "$value": "{color.cyan.400}"
       }
+    },
+    "chart": {
+      "$description": "Data visualization. Series colors are a categorical pair validated for lightness band, chroma, color-blind separation and 3:1 against every surface in each theme. Use them in this fixed order; text in a chart uses text tokens, never a series color.",
+      "series-1": {
+        "$value": "{color.cyan.500}",
+        "$description": "First series (cyan). Also the default single-series color."
+      },
+      "series-2": {
+        "$value": "{color.coral.600}",
+        "$description": "Second series (coral), or the comparison against series 1."
+      },
+      "reference": {
+        "$value": "{color.text.tertiary}",
+        "$description": "Target, average and other reference lines."
+      },
+      "grid": {
+        "$value": "{color.border.subtle}",
+        "$description": "Gridlines and axis rules. Recessive."
+      },
+      "track": {
+        "$value": "{color.surface.tint-strong}",
+        "$description": "Empty part of a bar, meter or timeline track."
+      }
     }
   },
   "gradient": {
