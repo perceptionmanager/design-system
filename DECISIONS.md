@@ -185,3 +185,10 @@ Alex: "make sure that on hover to contextual help icon cursor has a question mar
 - **The card is placed against its wrapper, and the button can sit anywhere inside it.** The portfolio's flow steps put the icon inside a step box and the card under the whole step; requiring button and card to be siblings would have forced a different layout.
 - **The card resets inherited text styles.** The SUS chart's reference label is `white-space: nowrap`, and its card inherited that and ran out of the box.
 - **Cursor catch-all:** a button whose icon is the info icon gets `cursor: help` even without the class, so a future local version still shows the question mark. Product CSS loaded outside the layers can still override it; the rule in `docs/help.md` is not to.
+
+## 2026-12-11: Help cards open next to their icon
+Alex, on the briefing's trend chart: "Place pop-ups next to the contextual help icons. We should have rules how pop-ups are displayed."
+- **What went wrong:** the card was placed against its wrapper. On the briefing, the wrapper is the whole question label, so an icon at the end of a long question opened a card at the far left of the row, away from the icon. The portfolio's flow steps had the same gap by design (card under the whole step).
+- **The rule now:** the card is anchored to the icon. `shell.js` measures the icon inside the wrapper and sets `--pm-help-anchor-*`; the CSS uses them, with the wrapper's edges as the fallback without the script. Wrappers can still be any size, so no product markup changes.
+- **Written down as numbered rules** in `docs/help.md` (anchor, gap, never covering the icon, edge padding, flip, one at a time, variants), and products may not position cards themselves.
+

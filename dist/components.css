@@ -659,8 +659,11 @@
          <div class="pm-help__card" id="help-x" role="tooltip"><p class="pm-help__title">…</p><p>…</p></div>
        </span>
      The button can sit anywhere inside .pm-help; the card must be a direct child. Opens on hover or keyboard focus,
-     stays open on click or tap; Escape or a click elsewhere closes it (shell.js). Card placement: start of the
-     .pm-help box by default; --center, --end, --above change it, and shell.js keeps an open card inside the window. */
+     stays open on click or tap; Escape or a click elsewhere closes it (shell.js). Placement (docs/help.md): the card
+     opens next to its icon, below it and lined up with the icon's start edge, wherever the icon sits in the wrapper.
+     shell.js measures the icon and sets the --pm-help-anchor-* properties; without the script the card falls back to
+     the wrapper's edges. --center, --end and --above change the alignment, and shell.js keeps an open card inside
+     the window, flipping it above the icon when there is no room below. */
   .pm-help { position: relative; display: inline-flex; vertical-align: middle; }
   .pm-help__btn, :is(button, [role="button"]):has(.pm-icon use[href$="#pm-icon-info"]) { cursor: help; }
   .pm-help__btn {
@@ -676,7 +679,7 @@
 
   .pm-help__card {
     --pm-help-x: 0px;
-    position: absolute; top: calc(100% + var(--pm-space-2)); left: 0; z-index: var(--pm-z-nav);
+    position: absolute; top: calc(var(--pm-help-anchor-bottom, 100%) + var(--pm-space-2)); left: var(--pm-help-anchor-start, 0px); z-index: var(--pm-z-nav);
     box-sizing: border-box; width: max-content; max-width: min(400px, calc(100vw - 2 * var(--pm-space-4)));
     padding: var(--pm-space-4) var(--pm-space-5);
     background: var(--pm-color-surface-card); border: 1px solid var(--pm-color-border-strong);
@@ -688,9 +691,9 @@
     visibility: hidden; opacity: 0; transform: translate(var(--pm-help-x), 4px);
     transition: opacity var(--pm-duration-fast) ease, transform var(--pm-duration-fast) ease, visibility 0s linear calc(var(--pm-duration-fast) + 120ms);
   }
-  .pm-help--center > .pm-help__card { left: 50%; --pm-help-x: -50%; }
-  .pm-help--end > .pm-help__card { left: auto; right: 0; }
-  .pm-help--above > .pm-help__card { top: auto; bottom: calc(100% + var(--pm-space-2)); }
+  .pm-help--center > .pm-help__card { left: var(--pm-help-anchor-center, 50%); --pm-help-x: -50%; }
+  .pm-help--end > .pm-help__card { left: auto; right: var(--pm-help-anchor-end, 0px); }
+  .pm-help--above > .pm-help__card { top: auto; bottom: calc(var(--pm-help-anchor-top, 100%) + var(--pm-space-2)); }
   .pm-help:has(.pm-help__btn:hover, .pm-help__btn:focus-visible) > .pm-help__card,
   .pm-help > .pm-help__card:hover, .pm-help.is-open > .pm-help__card {
     visibility: visible; opacity: 1; transform: translate(var(--pm-help-x), 0); transition-delay: 0s;

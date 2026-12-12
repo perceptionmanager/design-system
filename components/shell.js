@@ -10,8 +10,8 @@
      .pm-backdrop__aura + .pm-backdrop__blob--coral/--cyan              engraved line pattern inside the glows
                                                                         (off when <body data-backdrop-lines="off">)
      [data-magnetic]                                                    buttons that lean toward the pointer
-     .pm-help > .pm-help__btn + .pm-help__card                         contextual help: pin open on click or tap, Escape closes,
-                                                                        kept inside the window (see docs/help.md)
+     .pm-help > .pm-help__btn + .pm-help__card                         contextual help: opens next to its icon, pins open on click
+                                                                        or tap, Escape closes, kept inside the window (docs/help.md)
      a[href^="mailto:"]                                                 copy the address too, and say so
      .pm-page h1                                                        title build-up, word by word in dots and lines
                                                                         (<html class="pm-title-pending"> hides it before first paint)
@@ -997,8 +997,21 @@ window.pmShell = (function () {
      added after load (event delegation). */
   function initHelp() {
     function cardOf(help) { return help && help.querySelector(':scope > .pm-help__card'); }
+    // Anchor the card to its icon, not to the wrapper: offsets of the button's edges inside the wrapper's padding box
+    function anchor(help, card, btn) {
+      var hr = help.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      var bl = help.clientLeft, bt = help.clientTop;
+      var set = function (k, v) { card.style.setProperty('--pm-help-anchor-' + k, Math.round(v) + 'px'); };
+      set('start', br.left - hr.left - bl);
+      set('center', br.left - hr.left - bl + br.width / 2);
+      set('end', hr.right - br.right - bl);
+      set('bottom', br.bottom - hr.top - bt);
+      set('top', hr.bottom - br.top - bt);
+    }
     function fit(help) {
       var card = cardOf(help); if (!card) return;
+      var btn = help.querySelector('.pm-help__btn');
+      if (btn) anchor(help, card, btn);
       card.style.removeProperty('--pm-help-x');
       if (!help.dataset.helpPlace) help.dataset.helpPlace = help.classList.contains('pm-help--above') ? 'above' : 'below';
       help.classList.toggle('pm-help--above', help.dataset.helpPlace === 'above');
@@ -1008,8 +1021,8 @@ window.pmShell = (function () {
         if (r.right > vw - pad) dx = vw - pad - r.right;
         if (r.left + dx < pad) dx = pad - r.left;
         if (dx) card.style.setProperty('--pm-help-x', (base + dx) + 'px');
-        var hr = help.getBoundingClientRect();
-        if (r.bottom > vh - pad && hr.top > r.height + pad) help.classList.add('pm-help--above');
+        var ar = (btn || help).getBoundingClientRect();
+        if (r.bottom > vh - pad && ar.top > r.height + pad) help.classList.add('pm-help--above');
       });
     }
     function close(help) {
