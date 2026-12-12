@@ -186,6 +186,22 @@
       "track": {
         "$value": "{color.surface.tint-strong}",
         "$description": "Empty part of a bar, meter or timeline track."
+      },
+      "good": {
+        "$value": "{color.status.success}",
+        "$description": "Chart mark for a good or on-target state (bars, segments, legend swatches). Follows the status color; the color-blind-safe display option swaps it."
+      },
+      "watch": {
+        "$value": "{color.status.medium}",
+        "$description": "Chart mark for a state to watch."
+      },
+      "bad": {
+        "$value": "{color.status.critical}",
+        "$description": "Chart mark for a bad or off-target state."
+      },
+      "off": {
+        "$value": "{color.status.low}",
+        "$description": "Chart mark for an inactive or on-hold state."
       }
     }
   },

@@ -1,0 +1,23 @@
+{
+  "$description": "Display option \"Color-blind-safe charts\" (dark theme). Overrides chart colors when <html data-pm-a11y> contains \"charts\". The two series differ in lightness as well as hue, and the bad and watch states also get patterns (see docs/charts.md).",
+  "color": {
+    "$type": "color",
+    "chart": {
+      "series-1": {
+        "$value": "{color.blue.300}"
+      },
+      "series-2": {
+        "$value": "{color.vermillion.600}"
+      },
+      "good": {
+        "$value": "{color.blue.400}"
+      },
+      "watch": {
+        "$value": "{color.yellow.300}"
+      },
+      "bad": {
+        "$value": "{color.vermillion.500}"
+      }
+    }
+  }
+}

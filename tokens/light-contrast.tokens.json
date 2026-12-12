@@ -1,0 +1,31 @@
+{
+  "$description": "Display option \"Higher contrast\" in the light theme. Applies on top of light.tokens.json.",
+  "color": {
+    "$type": "color",
+    "text": {
+      "secondary": {
+        "$value": "{color.neutral.750}"
+      },
+      "tertiary": {
+        "$value": "{color.neutral.700}"
+      },
+      "accent": {
+        "$value": "{color.coral.800}"
+      },
+      "accent-secondary": {
+        "$value": "{color.cyan.900}"
+      },
+      "interactive-hover": {
+        "$value": "{color.cyan.900}"
+      }
+    },
+    "border": {
+      "subtle": {
+        "$value": "{color.alpha.ink-a28}"
+      },
+      "strong": {
+        "$value": "{color.neutral.600}"
+      }
+    }
+  }
+}

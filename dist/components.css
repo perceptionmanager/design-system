@@ -435,6 +435,69 @@
     .pm-checkbox::before, .pm-radio::before { transition: transform var(--pm-duration-fast) var(--pm-easing-emphasized); }
   }
 
+  /* ---- Switch ----
+     An on/off setting that takes effect at once (no Save button): <input type="checkbox" role="switch" class="pm-switch">
+     inside a .pm-choice label, or labelled with aria-labelledby. Screen readers announce it as a switch, on or off.
+     The track is the control's edge (3:1 against the surface, as for the checkbox); the thumb moves and the track fills
+     when it is on, so the state never rests on color alone. */
+  .pm-switch {
+    appearance: none;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    position: relative;
+    width: calc(var(--pm-control-size) * 1.9);
+    height: var(--pm-control-size);
+    margin: 0;
+    border: 1px solid var(--pm-control-border);
+    border-radius: var(--pm-radius-full);
+    background: var(--pm-field-bg);
+    cursor: inherit;
+    transition: border-color var(--pm-motion-hover), background-color var(--pm-motion-hover);
+  }
+  .pm-switch::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    width: calc(var(--pm-control-size) - 8px);
+    height: calc(var(--pm-control-size) - 8px);
+    border-radius: var(--pm-radius-full);
+    background: var(--pm-control-border);
+    transform: translateY(-50%);
+  }
+  .pm-choice:hover .pm-switch, .pm-switch[data-state="hover"] { border-color: var(--pm-field-border-hover); }
+  .pm-switch:checked { border-color: var(--pm-control-checked-bg); background: var(--pm-control-checked-bg); }
+  .pm-switch:checked::before { background: var(--pm-control-checked-mark); transform: translate(calc(var(--pm-control-size) * 0.9), -50%); }
+  .pm-switch:focus-visible, .pm-switch[data-state="focus"] { outline: var(--pm-focus-ring-width) solid var(--pm-color-focus-ring); outline-offset: var(--pm-focus-ring-offset); }
+  .pm-switch:disabled { opacity: .55; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pm-switch::before { transition: transform var(--pm-duration-fast) var(--pm-easing-emphasized), background-color var(--pm-duration-fast) ease; }
+  }
+  @media (forced-colors: active) {
+    .pm-switch { border-color: ButtonText; }
+    .pm-switch::before { forced-color-adjust: none; background: ButtonText; }
+    .pm-switch:checked { background: Highlight; border-color: Highlight; }
+    .pm-switch:checked::before { background: HighlightText; }
+  }
+
+  /* ---- Chart fills (display option "Color-blind-safe charts") ----
+     Patterns a product chart lays over its marks so warning and bad states, and the second series, do not rest on
+     color alone. Each is "none" until the visitor turns the option on (shell.js sets data-pm-a11y="charts" on <html>),
+     so the default look is unchanged. Use them as background-image on top of the mark's color:
+       .bar--s2 { background-color: var(--pm-color-chart-series-2); background-image: var(--pm-chart-fill-series-2); }
+     Values are CSS images, which DTCG tokens cannot express, so they live here (DECISIONS 2026-12-12). */
+  :root {
+    --pm-chart-fill-series-2: none;
+    --pm-chart-fill-watch: none;
+    --pm-chart-fill-bad: none;
+  }
+  :root[data-pm-a11y~="charts"] {
+    --pm-chart-pattern-ink: color-mix(in srgb, var(--pm-color-surface-page) 62%, transparent);
+    --pm-chart-fill-series-2: repeating-linear-gradient(135deg, transparent 0 4px, var(--pm-chart-pattern-ink) 4px 6px);
+    --pm-chart-fill-watch: repeating-linear-gradient(90deg, transparent 0 4px, var(--pm-chart-pattern-ink) 4px 6px);
+    --pm-chart-fill-bad: repeating-linear-gradient(45deg, var(--pm-chart-pattern-ink) 0 2px, transparent 2px 6px), repeating-linear-gradient(-45deg, var(--pm-chart-pattern-ink) 0 2px, transparent 2px 6px);
+  }
+
   /* ---- Status badge ----
      A short label for a state or a level: severity, a gap, a result. The tone's color is the text, on its subtle
      tint, with its border. Tone modifiers: --critical, --high, --medium, --low, --error, --warning, --success, --accent.

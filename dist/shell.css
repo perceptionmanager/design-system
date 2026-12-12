@@ -22,6 +22,9 @@
   /* images carry width and height attributes to reserve space; CSS sets the rendered size */
   img { height: auto; }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  /* keyboard focus, in-page links and find-in-page stop below the fixed header (WCAG 2.4.11). A product with more
+     sticky bars under the header adds their height as --pm-sticky-extra on <html>. */
+  html { scroll-padding-top: calc(var(--pm-layout-nav-height) + var(--pm-sticky-extra, 0px) + var(--pm-space-4)); }
 }
 
 @layer components {
@@ -110,6 +113,10 @@
     padding-left: var(--pm-space-4);
     border-left: 1px solid var(--pm-color-border-strong);
     text-decoration: none;
+    /* WCAG 2.5.8 target size: 5px more above and below to tap (the row was 15px tall on phones), cancelled by the
+       margin so nothing moves */
+    padding-block: 5px;
+    margin-block: -5px;
   }
   .pm-site-header__badge { display: block; flex-shrink: 0; width: auto; height: 20px; }
   .pm-site-header__badge-label {
@@ -246,6 +253,8 @@
      credential keeps only its ID; otherwise the theme switch is pushed off the right edge */
   @media (min-width: 861px) and (max-width: 1140px) {
     .pm-site-nav { gap: var(--pm-space-6); }
+    /* with the display options button the row needs 52px more, so the links close up a step further */
+    .pm-site-header__inner:has(.pm-a11y-toggle) .pm-site-nav { gap: var(--pm-space-4); }
     .pm-site-header__badge-prefix { display: none; }
   }
   /* under 360px only the ID stays, or the label runs into the buttons */
@@ -544,6 +553,105 @@
 
   /* stat values and step numbers whose color follows the glows (pmShell.colorSlots) fade between colors */
   [data-color-slot] { transition: color 5s ease-in-out; }
+
+
+  /* ---- Display options (accessibility panel) ----
+     shell.js adds a button before the header's theme switch and a panel under the header. Each option adds a word to
+     <html data-pm-a11y>: contrast, calm, charts, large. With none on, nothing here applies and the site looks as
+     designed. Token values for contrast and charts live in tokens/*.tokens.json (modes); docs/a11y-panel.md. */
+  .pm-a11y-toggle.pm-btn { position: relative; flex-shrink: 0; width: 44px; min-height: 44px; height: 44px; padding: 0; margin-left: var(--pm-space-4); }
+  .pm-a11y-toggle .pm-icon { width: 20px; height: 20px; }
+  .pm-a11y-toggle + .pm-theme-toggle.pm-btn { margin-left: var(--pm-space-2); }
+  .pm-site-header__cta + .pm-a11y-toggle.pm-btn { margin-left: var(--pm-space-3); }
+  /* a dot on the button while any option is on, so a returning visitor can see why the site looks different */
+  .pm-a11y-toggle.is-active::after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--pm-radius-full);
+    background: var(--pm-color-accent-secondary);
+    box-shadow: 0 0 0 2px var(--pm-color-surface-page);
+  }
+  .pm-a11y-toggle[aria-expanded="true"] { border-color: var(--pm-color-border-interactive-hover); }
+
+  .pm-a11y-panel {
+    position: absolute;
+    top: calc(100% + var(--pm-space-2));
+    right: max(var(--pm-layout-gutter), calc((100% - var(--pm-layout-content-max)) / 2 + var(--pm-layout-gutter)));
+    z-index: var(--pm-z-nav);
+    width: min(380px, calc(100% - 2 * var(--pm-layout-gutter)));
+    max-height: calc(100vh - var(--pm-layout-nav-height) - var(--pm-space-6));
+    overflow-y: auto;
+    padding: var(--pm-space-5);
+    border: 1px solid var(--pm-color-border-strong);
+    border-radius: var(--pm-radius-lg);
+    background: var(--pm-color-surface-card);
+    box-shadow: var(--pm-shadow-elevation-2);
+    color: var(--pm-color-text-primary);
+    text-align: left;
+  }
+  .pm-a11y-panel__title { margin: 0; font-family: var(--pm-type-heading-sm-family); font-size: var(--pm-type-heading-sm-size); font-weight: var(--pm-type-heading-sm-weight); line-height: var(--pm-font-line-height-snug); }
+  .pm-a11y-panel__intro { margin: var(--pm-space-2) 0 var(--pm-space-3); font-size: var(--pm-type-small-size); line-height: var(--pm-font-line-height-normal); color: var(--pm-color-text-secondary); }
+  .pm-a11y-opt {
+    display: flex;
+    align-items: center;
+    gap: var(--pm-space-4);
+    min-height: 44px;
+    padding: var(--pm-space-3) 0;
+    border-top: 1px solid var(--pm-color-border-subtle);
+    cursor: pointer;
+  }
+  .pm-a11y-opt:has(:disabled) { cursor: default; }
+  .pm-a11y-opt__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .pm-a11y-opt__name { font-size: var(--pm-type-body-size); font-weight: var(--pm-font-weight-semibold); line-height: var(--pm-font-line-height-snug); }
+  .pm-a11y-opt__desc { font-size: var(--pm-type-small-size); line-height: var(--pm-font-line-height-normal); color: var(--pm-color-text-secondary); }
+  .pm-a11y-panel__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--pm-space-3); padding-top: var(--pm-space-3); border-top: 1px solid var(--pm-color-border-subtle); }
+  .pm-a11y-panel__note { margin: 0; font-size: var(--pm-type-caption-size); color: var(--pm-color-text-tertiary); }
+  .pm-a11y-panel__reset.pm-btn { flex: none; width: auto; }
+  @media (max-width: 860px) {
+    .pm-a11y-toggle.pm-btn { margin-left: auto; margin-right: var(--pm-space-2); }
+    .pm-a11y-toggle + .pm-theme-toggle.pm-btn { margin-left: 0; }
+    .pm-a11y-panel { right: var(--pm-layout-gutter); }
+  }
+  @media (forced-colors: active) {
+    .pm-a11y-toggle.is-active::after { forced-color-adjust: none; background: Highlight; box-shadow: none; }
+    /* the underline under the current page is drawn as a background, which forced colors removes */
+    .pm-site-nav__link[aria-current="page"]::after { forced-color-adjust: none; background: Highlight; }
+  }
+
+  /* Higher contrast: text and border tokens switch (tokens.css), and the decorative backdrop steps back so text sits
+     on a near-flat page. */
+  :root[data-pm-a11y~="contrast"] [data-blob-group] { opacity: .3; }
+  :root[data-theme="light"][data-pm-a11y~="contrast"] [data-blob-group] { opacity: .2; }
+  :root[data-pm-a11y~="contrast"] .pm-backdrop__aura { opacity: .2; }
+  :root[data-pm-a11y~="contrast"] .pm-backdrop__lines { opacity: calc(.12 * var(--i)); }
+  :root[data-pm-a11y~="contrast"] .pm-backdrop__grain,
+  :root[data-pm-a11y~="contrast"] .pm-backdrop__noise,
+  :root[data-pm-a11y~="contrast"] .pm-page::before { display: none; }
+
+  /* Calm motion: the same as the system's "reduce motion" setting, for visitors who have not set it. Everything that
+     moves on its own stops; entrance effects end in their final state at once. Spinners keep turning, since a still
+     spinner reads as frozen. */
+  :root[data-pm-a11y~="calm"] { scroll-behavior: auto; }
+  :root[data-pm-a11y~="calm"] *:not(.pm-spinner),
+  :root[data-pm-a11y~="calm"] *::before,
+  :root[data-pm-a11y~="calm"] *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+  :root[data-pm-a11y~="calm"] .pm-backdrop__grain,
+  :root[data-pm-a11y~="calm"] .pm-backdrop__noise,
+  :root[data-pm-a11y~="calm"] .pm-backdrop__aura,
+  :root[data-pm-a11y~="calm"] .pm-parallax { animation: none !important; translate: none !important; }
+
+  /* Larger text and focus: every rem-based size grows by a quarter, and the focus ring is thicker and further out. */
+  :root[data-pm-a11y~="large"] { font-size: 125%; --pm-focus-ring-width: 3px; --pm-focus-ring-offset: 3px; }
 
 }
 
