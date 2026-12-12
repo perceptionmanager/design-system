@@ -4,6 +4,8 @@ Breaking changes are marked **Breaking**. Products pin a tag; see `CONTRIBUTING.
 
 ## Unreleased
 
+- **Contextual help placement (visible change):** a card now opens next to its info icon (below it, start edges lined up, 8px away), instead of at the start of its wrapper. Cards whose icon sits at the end of a long label or inside a bigger block (chart columns, flow steps) move to the icon. `--center`, `--end` and `--above` now align against the icon. Placement rules in `docs/help.md`. No markup change.
+
 - **Release automation:** publishing a release updates every product in `consumers.json` on its `preview` branch and opens a pull request (`.github/workflows/sync-consumers.yml`, `scripts/sync-consumers.mjs`). Needs the `DS_SYNC_TOKEN` secret.
 
 ## v0.14.0 (2026-12-11)

@@ -1,0 +1,23 @@
+{
+  "$description": "Display option \"Color-blind-safe charts\" in the light theme. Applies on top of light.tokens.json.",
+  "color": {
+    "$type": "color",
+    "chart": {
+      "series-1": {
+        "$value": "{color.blue.800}"
+      },
+      "series-2": {
+        "$value": "{color.vermillion.600}"
+      },
+      "good": {
+        "$value": "{color.blue.700}"
+      },
+      "watch": {
+        "$value": "{color.amber.700}"
+      },
+      "bad": {
+        "$value": "{color.vermillion.600}"
+      }
+    }
+  }
+}
