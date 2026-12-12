@@ -192,3 +192,13 @@ Alex, on the briefing's trend chart: "Place pop-ups next to the contextual help 
 - **The rule now:** the card is anchored to the icon. `shell.js` measures the icon inside the wrapper and sets `--pm-help-anchor-*`; the CSS uses them, with the wrapper's edges as the fallback without the script. Wrappers can still be any size, so no product markup changes.
 - **Written down as numbered rules** in `docs/help.md` (anchor, gap, never covering the icon, edge padding, flip, one at a time, variants), and products may not position cards themselves.
 
+## 2026-12-12: Display options panel and its token modes
+From the accessibility audit of perceptionmanager.com (2026-12-11). Alex chose not to change the default design for the visible findings; instead visitors can switch on what they need.
+
+1. **Four options, all off by default:** Higher contrast, Calm motion, Color-blind-safe charts, Larger text and focus. Set on `<html data-pm-a11y>`, saved as `pm-a11y`, built by `shell.js` so every product gets the same panel.
+2. **Modes, not page overrides:** contrast and chart values are token modes (`contrast`, `light-contrast`, `charts`, `light-charts`) in the same pipeline as the light theme, so they are validated. A light-* mode must override every path of its dark twin, because the dark one has the same specificity and comes later.
+3. **Gates:** text reaches 7:1 (AAA) on every surface in the contrast modes; chart pairs that carry meaning by color stay at least ΔE 20 apart under the three common color-vision deficiencies, and the two series at least ΔL 15 apart in lightness.
+4. **Chart patterns live in CSS:** the fills are CSS images, which DTCG cannot express, so they are custom properties in `components.css` that default to `none`.
+5. **System settings first:** reduce motion locks Calm motion on; increase contrast turns Higher contrast on until the visitor chooses otherwise.
+6. **Fixes that change nothing visible ship regardless of the panel** (scroll padding under the header, tap target, help descriptions, forced-colors rules), because people who rely on assistive technology use their device settings and may never open the panel.
+

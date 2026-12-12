@@ -1007,7 +1007,8 @@ window.pmShell = (function () {
      everything off, so a system setting does not switch it back on). The boot script in <head> applies the saved
      choice before first paint (docs/shell.md); this applies it again for pages without it.
      System settings: "reduce motion" shows Calm motion as on and locked; "increase contrast" turns Higher contrast on
-     until the visitor chooses otherwise. Markup is built here, so every product gets the same panel. */
+     until the visitor chooses otherwise. Markup is built here, so every product gets the same panel. The visible
+     label text is hidden from screen readers because each switch already takes its name and description from it. */
   var A11Y_KEY = 'pm-a11y';
   var A11Y_OPTIONS = [
     { id: 'contrast', name: 'Higher contrast', desc: 'Stronger text and borders, quieter background' },
@@ -1056,7 +1057,7 @@ window.pmShell = (function () {
     panel.setAttribute('aria-labelledby', 'pmA11yTitle');
     var rows = A11Y_OPTIONS.map(function (o) {
       return '<label class="pm-a11y-opt"><input class="pm-switch" type="checkbox" role="switch" data-a11y-opt="' + o.id + '" aria-labelledby="pmA11yN-' + o.id + '" aria-describedby="pmA11yD-' + o.id + '">' +
-        '<span class="pm-a11y-opt__text"><span class="pm-a11y-opt__name" id="pmA11yN-' + o.id + '">' + o.name + '</span>' +
+        '<span class="pm-a11y-opt__text" aria-hidden="true"><span class="pm-a11y-opt__name" id="pmA11yN-' + o.id + '">' + o.name + '</span>' +
         '<span class="pm-a11y-opt__desc" id="pmA11yD-' + o.id + '">' + o.desc + '</span></span></label>';
     }).join('');
     panel.innerHTML = '<p class="pm-a11y-panel__title" id="pmA11yTitle">Display options</p>' +

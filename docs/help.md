@@ -43,6 +43,7 @@ Every card in every product is placed the same way. Product CSS never sets `top`
 
 - Opens on hover or keyboard focus of the button, and stays open while the pointer is on the card.
 - A click or tap pins it open; a second click, Escape or a click anywhere else closes it. Escape returns focus to the button.
+- Gives the button `aria-describedby` pointing at the card (adding an id if the card has none), so a screen reader reads the card's text with the button. The card shows on focus, so it has to be announced too.
 - Works for helps added after the page loads.
 
 ## Rules

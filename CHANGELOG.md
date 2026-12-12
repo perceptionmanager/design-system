@@ -4,6 +4,14 @@ Breaking changes are marked **Breaking**. Products pin a tag; see `CONTRIBUTING.
 
 ## Unreleased
 
+- **Display options (new, visible change):** a "Display options" button before the header's theme switch opens a panel with four switches: Higher contrast, Calm motion, Color-blind-safe charts, and Larger text and focus. Each adds a word to `<html data-pm-a11y>` and is saved as `pm-a11y`. With all off the site looks as before; the only default change is the new 44px button (and, at 861–1140px, nav links one step closer so the row still fits). `docs/a11y-panel.md`.
+- **Token modes for display options (new):** `contrast`, `light-contrast`, `charts` and `light-charts`. `npm run validate` checks text at 7:1 in the contrast modes, color-blind separation in the chart modes, and that each light mode covers its dark twin. New primitives `neutral.300`, `neutral.350`, `neutral.750`, `coral.800`, `cyan.900`, `blue.*`, `vermillion.*`, `yellow.300`.
+- **Chart state tokens (new):** `--pm-color-chart-good`, `-watch`, `-bad`, `-off` (default to the matching status colors), and pattern fills `--pm-chart-fill-series-2`, `-watch`, `-bad` (`none` unless the color-blind-safe option is on). Forced-colors guidance in `docs/charts.md`.
+- **Switch (new):** `.pm-switch`, `<input type="checkbox" role="switch">`.
+- **Boot script:** also applies saved display options and skips the title build under Calm motion. Update the copy in each product's `<head>` (`docs/shell.md`).
+- **`pmShell.calm()` (new):** true under the system's reduce-motion setting or Calm motion; every motion check in `shell.js` uses it.
+- **Accessibility fixes (no visual change):** `scroll-padding-top` keeps keyboard focus and in-page links below the fixed header (WCAG 2.4.11), with `--pm-sticky-extra` for products with more sticky bars; the header credential link has a 24px tap target (2.5.8); help buttons are described by their card's text; the current-page underline shows in forced colors.
+
 - **Contextual help placement (visible change):** a card now opens next to its info icon (below it, start edges lined up, 8px away), instead of at the start of its wrapper. Cards whose icon sits at the end of a long label or inside a bigger block (chart columns, flow steps) move to the icon. `--center`, `--end` and `--above` now align against the icon. Placement rules in `docs/help.md`. No markup change.
 
 - **Release automation:** publishing a release updates every product in `consumers.json` on its `preview` branch and opens a pull request (`.github/workflows/sync-consumers.yml`, `scripts/sync-consumers.mjs`). Needs the `DS_SYNC_TOKEN` secret.

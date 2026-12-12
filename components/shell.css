@@ -652,6 +652,14 @@
 
   /* Larger text and focus: every rem-based size grows by a quarter, and the focus ring is thicker and further out. */
   :root[data-pm-a11y~="large"] { font-size: 125%; --pm-focus-ring-width: 3px; --pm-focus-ring-offset: 3px; }
+  /* the header keeps its pixel width while its text grows, so the links move into the menu, as on phones */
+  :root[data-pm-a11y~="large"] .pm-site-nav { display: none; }
+  :root[data-pm-a11y~="large"] .pm-menu-btn { display: flex; }
+  :root[data-pm-a11y~="large"] .pm-a11y-toggle.pm-btn { margin-left: auto; margin-right: var(--pm-space-2); }
+  :root[data-pm-a11y~="large"] .pm-a11y-toggle + .pm-theme-toggle.pm-btn { margin-left: 0; margin-right: var(--pm-space-3); }
+  /* the compact header (no links, a "Let's connect" button) keeps its buttons together */
+  :root[data-pm-a11y~="large"] .pm-site-header__cta + .pm-a11y-toggle.pm-btn { margin-left: var(--pm-space-3); }
+  :root[data-pm-a11y~="large"] .pm-site-header__cta ~ .pm-theme-toggle.pm-btn { margin-right: 0; }
 
 }
 
