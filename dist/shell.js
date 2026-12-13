@@ -42,8 +42,14 @@ window.pmShell = (function () {
     var overlays = document.querySelectorAll('.pm-site-menu[data-menu]');
  
     function setExpanded(v) { openers.forEach(function (btn) { btn.setAttribute('aria-expanded', v ? 'true' : 'false'); }); }
-    function open() { overlays.forEach(function (o) { o.classList.add('is-open'); }); setExpanded(true); }
-    function close() { overlays.forEach(function (o) { o.classList.remove('is-open'); }); setExpanded(false); }
+    /* while the menu is open the page beneath is locked, so scrolling stays in the menu */
+    function open() { overlays.forEach(function (o) { o.classList.add('is-open'); }); document.documentElement.classList.add('pm-menu-open'); setExpanded(true); }
+    function close() { overlays.forEach(function (o) { o.classList.remove('is-open'); }); document.documentElement.classList.remove('pm-menu-open'); setExpanded(false); }
+    /* a menu left open when the window widens to desktop must not keep the page locked */
+    if (window.matchMedia) {
+      var wide = matchMedia('(min-width: 861px)');
+      if (wide.addEventListener) wide.addEventListener('change', function (e) { if (e.matches && !document.documentElement.matches('[data-pm-a11y~="large"]')) close(); });
+    }
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && document.querySelector('.pm-site-menu[data-menu].is-open')) {
         close();

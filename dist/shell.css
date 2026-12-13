@@ -239,7 +239,10 @@
   .pm-site-menu__cta { display: flex; align-items: center; gap: var(--pm-space-3); }
   .pm-site-menu__cta svg { flex: none; width: .9em; height: .9em; }
   /* theme and display options at the bottom of the menu (built by shell.js); the menu scrolls when they are open */
-  .pm-site-menu { overflow-y: auto; }
+  /* the menu scrolls on its own: scrolling past its end does not move the page beneath, and the page is locked while it
+     is open (shell.js sets .pm-menu-open on <html>), so the phone's address bar does not slide and uncover the page */
+  .pm-site-menu { overflow-y: auto; overscroll-behavior: contain; height: 100vh; height: 100dvh; }
+  html.pm-menu-open, html.pm-menu-open body { overflow: hidden; }
   .pm-site-menu__settings { display: flex; flex-direction: column; margin-top: auto; padding-top: var(--pm-space-8); }
   .pm-site-menu__setting {
     display: flex;
