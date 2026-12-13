@@ -1,0 +1,25 @@
+{
+  "$description": "Display option \"Higher contrast\" (dark theme). Overrides semantic tokens when <html data-pm-a11y> contains \"contrast\". Every text color reaches 7:1 (WCAG AAA) on every surface.",
+  "color": {
+    "$type": "color",
+    "text": {
+      "secondary": {
+        "$value": "{color.neutral.300}"
+      },
+      "tertiary": {
+        "$value": "{color.neutral.350}"
+      },
+      "accent": {
+        "$value": "{color.coral.300}"
+      }
+    },
+    "border": {
+      "subtle": {
+        "$value": "{color.alpha.white-a24}"
+      },
+      "strong": {
+        "$value": "{color.neutral.500}"
+      }
+    }
+  }
+}

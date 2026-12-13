@@ -9,7 +9,7 @@
 import { mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadTokens, loadModes, withMode, isRef, refPath, resolve, cssVar, fmt, toPx, fluid } from './lib.mjs';
+import { loadTokens, loadModes, withMode, modeView, isRef, refPath, resolve, cssVar, fmt, toPx, fluid } from './lib.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tokens = loadTokens(join(root, 'tokens'));
@@ -103,15 +103,24 @@ for (const [path, t] of tokens) {
 }
 const durations = [...tokens.keys()].filter((p) => tokens.get(p).$type === 'duration');
 lines.push('  }');
-// modes: the same custom properties with other values, switched by <html data-theme="NAME">. Products opt in; nothing follows the OS setting by itself.
+// modes: the same custom properties with other values. The theme is switched by <html data-theme="light">, the display
+// options by words in <html data-pm-a11y> (shell.js). A mode with bases is written after them and with a more specific
+// selector, so it wins. Products opt in; nothing follows the OS setting by itself.
 for (const [mode, overrides] of modes) {
-  lines.push('', `  /* ===== mode: ${mode} (set data-theme="${mode}" on <html>) ===== */`, `  :root[data-theme="${mode}"] {`, `    color-scheme: ${mode};`);
-  for (const [path, t] of overrides) for (const [n, val] of declarations(path, withMode(tokens, overrides).get(path))) lines.push(`    ${n}: ${val};`);
+  const def = modes.defs.get(mode);
+  lines.push('', `  /* ===== mode: ${mode} ===== */`, `  ${def.selector} {`);
+  if (def.colorScheme) lines.push(`    color-scheme: ${def.colorScheme};`);
+  const view = modeView(tokens, modes, mode);
+  for (const [path] of overrides) for (const [n, val] of declarations(path, view.get(path))) lines.push(`    ${n}: ${val};`);
   lines.push('  }');
 }
 lines.push('', '  @media (prefers-reduced-motion: reduce) {', '    :root {');
 for (const p of durations) lines.push(`      ${cssVar(p)}: 0ms;`);
-lines.push('    }', '  }', '}', '');
+lines.push('    }', '  }');
+// the "Calm motion" display option (shell.js) does the same for visitors who have not set reduce motion
+lines.push('', '  :root[data-pm-a11y~="calm"] {');
+for (const p of durations) lines.push(`    ${cssVar(p)}: 0ms;`);
+lines.push('  }', '}', '');
 
 // type utility classes
 lines.push('/* One utility class per type role. Products can use these or the --pm-type-* variables directly. */', '@layer base {');
@@ -149,7 +158,7 @@ for (const [path, t] of tokens) {
 
 const resolvedModes = {};
 for (const [mode, overrides] of modes) {
-  const view = withMode(tokens, overrides);
+  const view = modeView(tokens, modes, mode);
   resolvedModes[mode] = Object.fromEntries([...overrides.keys()].map((path) => [path, { type: view.get(path).$type, value: resolve(view, view.get(path).$value), ...(isRef(view.get(path).$value) ? { aliasOf: refPath(view.get(path).$value) } : {}) }]));
 }
 if (modes.size) resolved.$modes = resolvedModes;

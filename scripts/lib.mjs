@@ -5,8 +5,17 @@ import { join } from 'node:path';
 export const ROOT_PX = 16;
 export const TIERS = ['primitives', 'semantic', 'components']; // load order = tier order
 
-/** Mode files hold overrides of semantic tokens (same paths) and are loaded separately by loadModes(). */
-export const MODES = ['light'];
+/** Mode files hold overrides of semantic tokens (same paths) and are loaded separately by loadModes().
+    Each mode has the selector that switches it on and the modes it applies on top of (its bases). The theme is set
+    with <html data-theme>; the display options (the accessibility panel in shell.js) with words in <html data-pm-a11y>. */
+export const MODE_DEFS = [
+  { name: 'light', selector: ':root[data-theme="light"]', bases: [], colorScheme: 'light' },
+  { name: 'contrast', selector: ':root[data-pm-a11y~="contrast"]', bases: [] },
+  { name: 'charts', selector: ':root[data-pm-a11y~="charts"]', bases: [] },
+  { name: 'light-contrast', selector: ':root[data-theme="light"][data-pm-a11y~="contrast"]', bases: ['light'] },
+  { name: 'light-charts', selector: ':root[data-theme="light"][data-pm-a11y~="charts"]', bases: ['light'] },
+];
+export const MODES = MODE_DEFS.map((m) => m.name);
 
 export function loadTokens(dir) {
   const files = readdirSync(dir).filter((f) => f.endsWith('.tokens.json') && !MODES.includes(f.replace('.tokens.json', '')));
@@ -20,7 +29,8 @@ export function loadTokens(dir) {
   return tokens;
 }
 
-/** Returns Map(modeName -> Map(path -> token)). Each mode token overrides the semantic token with the same path. */
+/** Returns Map(modeName -> Map(path -> token)). Each mode token overrides the semantic token with the same path.
+    The map also carries .defs (modeName -> MODE_DEFS entry). */
 export function loadModes(dir) {
   const out = new Map();
   for (const mode of MODES) {
@@ -28,6 +38,7 @@ export function loadModes(dir) {
     flatten(JSON.parse(readFileSync(join(dir, `${mode}.tokens.json`), 'utf8')), [], undefined, 'semantic', `${mode}.tokens.json`, tokens);
     out.set(mode, tokens);
   }
+  out.defs = new Map(MODE_DEFS.map((d) => [d.name, d]));
   return out;
 }
 
@@ -36,6 +47,13 @@ export function withMode(tokens, overrides) {
   const merged = new Map(tokens);
   for (const [path, t] of overrides) merged.set(path, { ...tokens.get(path), ...t });
   return merged;
+}
+
+/** The token set as seen in a mode, with the mode's bases (for example light under light-contrast) applied first. */
+export function modeView(tokens, modes, name) {
+  let view = tokens;
+  for (const b of modes.defs.get(name).bases) view = withMode(view, modes.get(b));
+  return withMode(view, modes.get(name));
 }
 
 function flatten(node, path, inheritedType, tier, file, out) {

@@ -3,6 +3,9 @@
    Each behavior switches on from markup, so a page only gets what it has:
      [data-menu-open] / [data-menu-close] / .pm-site-menu[data-menu]   mobile menu
      [data-theme-toggle]                                                theme switch (with the boot script in <head>, see docs/shell.md)
+     .pm-site-header [data-theme-toggle] (or [data-a11y-toggle])        display options button and panel: higher contrast, calm
+                                                                        motion, color-blind-safe charts, larger text and focus
+                                                                        (docs/a11y-panel.md; <html data-a11y-panel="off"> leaves it out)
      [data-scroll-progress]                                             reading-progress bar under the header
      [data-blob-group] > [data-blob-target]                             backdrop glows (placed once); more added down long pages,
                                                                         fading in as they come into view (data-scatter-glows="off")
@@ -10,8 +13,8 @@
      .pm-backdrop__aura + .pm-backdrop__blob--coral/--cyan              engraved line pattern inside the glows
                                                                         (off when <body data-backdrop-lines="off">)
      [data-magnetic]                                                    buttons that lean toward the pointer
-     .pm-help > .pm-help__btn + .pm-help__card                         contextual help: pin open on click or tap, Escape closes,
-                                                                        kept inside the window (see docs/help.md)
+     .pm-help > .pm-help__btn + .pm-help__card                         contextual help: opens next to its icon, pins open on click
+                                                                        or tap, Escape closes, kept inside the window (docs/help.md)
      a[href^="mailto:"]                                                 copy the address too, and say so
      .pm-page h1                                                        title build-up, word by word in dots and lines
                                                                         (<html class="pm-title-pending"> hides it before first paint)
@@ -26,6 +29,11 @@
    switch a behavior off (for example data-backdrop-lines="off") before the shell starts. */
 window.pmShell = (function () {
   function rand(a, b) { return a + Math.random() * (b - a); }
+  /* true when motion should stay still: the system's "reduce motion" setting, or the "Calm motion" display option */
+  function calm() {
+    return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+      /(^|\s)calm(\s|$)/.test(document.documentElement.getAttribute('data-pm-a11y') || '');
+  }
 
   /* ---- mobile menu overlay ---- */
   function initMobileMenu() {
@@ -34,8 +42,14 @@ window.pmShell = (function () {
     var overlays = document.querySelectorAll('.pm-site-menu[data-menu]');
  
     function setExpanded(v) { openers.forEach(function (btn) { btn.setAttribute('aria-expanded', v ? 'true' : 'false'); }); }
-    function open() { overlays.forEach(function (o) { o.classList.add('is-open'); }); setExpanded(true); }
-    function close() { overlays.forEach(function (o) { o.classList.remove('is-open'); }); setExpanded(false); }
+    /* while the menu is open the page beneath is locked, so scrolling stays in the menu */
+    function open() { overlays.forEach(function (o) { o.classList.add('is-open'); }); document.documentElement.classList.add('pm-menu-open'); setExpanded(true); }
+    function close() { overlays.forEach(function (o) { o.classList.remove('is-open'); }); document.documentElement.classList.remove('pm-menu-open'); setExpanded(false); }
+    /* a menu left open when the window widens to desktop must not keep the page locked */
+    if (window.matchMedia) {
+      var wide = matchMedia('(min-width: 861px)');
+      if (wide.addEventListener) wide.addEventListener('change', function (e) { if (e.matches && !document.documentElement.matches('[data-pm-a11y~="large"]')) close(); });
+    }
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && document.querySelector('.pm-site-menu[data-menu].is-open')) {
         close();
@@ -58,9 +72,19 @@ window.pmShell = (function () {
     var btns = document.querySelectorAll('[data-theme-toggle]');
     var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
     function isLight() { return root.getAttribute('data-theme') === 'light'; }
+    var switches = document.querySelectorAll('[data-theme-switch]');
     function sync() {
       btns.forEach(function (b) { b.setAttribute('aria-label', isLight() ? 'Switch to dark theme' : 'Switch to light theme'); });
+      switches.forEach(function (sw) { sw.checked = !isLight(); });
     }
+    switches.forEach(function (sw) {
+      sw.addEventListener('change', function () {
+        var next = sw.checked ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('pm-theme', next); } catch (e) {}
+        sync();
+      });
+    });
     btns.forEach(function (b) {
       b.addEventListener('click', function () {
         var next = isLight() ? 'dark' : 'light';
@@ -100,9 +124,9 @@ window.pmShell = (function () {
      glows cost nothing while the page is open. (Until v0.7.0 they drifted on a loop; data-dur-min / data-dur-max are
      no longer read.) With "reduce motion" on, the groups sit at the middle of their ranges.
      group.blobState (read-only) gives the placement, { tx, ty, scale, op, blur }, for page scripts. */
-  var blobReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function placeGroup(group) {
     if (group.blobState) return;
+    var blobReduced = calm();
     var tx = num(group, 'txRange', 150), ty = num(group, 'tyRange', 140);
     var sc = [num(group, 'scaleMin', 0.55), num(group, 'scaleMax', 1.7)], op = [num(group, 'opMin', 0.14), num(group, 'opMax', 0.6)];
     var st = blobReduced
@@ -132,11 +156,11 @@ window.pmShell = (function () {
   var MAGNETIC_STRENGTH = 0.14, MAGNETIC_MAX = 6;
   function initMagnetic() {
     if (window.matchMedia('(hover: none)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     document.querySelectorAll('[data-magnetic]').forEach(function (el) {
       var strength = parseFloat(el.getAttribute('data-magnetic')) || MAGNETIC_STRENGTH;
       function limit(v) { return v < -MAGNETIC_MAX ? -MAGNETIC_MAX : v > MAGNETIC_MAX ? MAGNETIC_MAX : v; }
       el.addEventListener('mousemove', function (e) {
+        if (calm()) return;
         var r = el.getBoundingClientRect();
         var x = limit((e.clientX - r.left - r.width / 2) * strength);
         var y = limit((e.clientY - r.top - r.height / 2) * strength);
@@ -509,7 +533,7 @@ window.pmShell = (function () {
   }
   function initTitleBuild() {
     var root = document.documentElement;
-    var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var reduced = calm();
     var titles = Array.prototype.filter.call(document.querySelectorAll('.pm-page h1'), function (h1) {
       var m = h1.getAttribute('data-title-build'); return m !== 'manual' && m !== 'off' && h1.textContent.trim();
     });
@@ -536,7 +560,7 @@ window.pmShell = (function () {
      Off with reduced motion. */
   function initSerifTitles() {
     if (!document.body.hasAttribute('data-serif-reveal') || !('IntersectionObserver' in window)) return;
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (calm()) return;
     var LETTER = 14, WORD = 35, GAP = 60;                                  // ms between letters, extra between words, between titles
     var titles = Array.prototype.slice.call(document.querySelectorAll('main h2:not(.pm-visually-hidden):not(.pt-visually-hidden):not(.sr-only)'));
     function split(el) {
@@ -618,7 +642,7 @@ window.pmShell = (function () {
      pmShell.numPop(container, figureSelector): splits each figure into characters and plays the pop-in when the
      container scrolls into view, each figure a beat after the one before it. Screen readers get the figure from aria-label. */
   function numPop(container, selector) {
-    if (!container || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    if (!container || calm()) return;
     var figs = container.querySelectorAll(selector);
     figs.forEach(function (b, n) {
       var text = b.textContent;
@@ -855,7 +879,7 @@ window.pmShell = (function () {
   var PARALLAX_GLOWS = [0.7, 0.6, 0.8, 0.65, 0.75, 0.6], PARALLAX_AURA = 0.5;
   var addParallax = function () {};
   function initParallax() {
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (calm()) return;
     if (document.body.getAttribute('data-parallax') === 'off') return;
     var root = document.documentElement, glows = [], n = 0, css = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()'));
     function speed(el, fallback) {
@@ -936,7 +960,7 @@ window.pmShell = (function () {
     if (!page || document.body.getAttribute('data-scatter-glows') === 'off') return;
     if (!page.querySelector('[data-blob-group]')) return;   // a page without the backdrop gets no extra glows
     var side = Math.random() < 0.5 ? -1 : 1, lastColor = '', filled = 0;
-    var io = !blobReduced && window.IntersectionObserver ? new IntersectionObserver(function (entries) {
+    var io = !calm() && window.IntersectionObserver ? new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         io.unobserve(e.target);
@@ -992,13 +1016,185 @@ window.pmShell = (function () {
   }
 
 
+  /* ---- display options (accessibility panel) ----
+     A button before the header's theme switch opens a small panel of switches. Each switch adds a word to
+     <html data-pm-a11y> (contrast, calm, charts, large) and the CSS and tokens for that word take over; with none on,
+     the site looks as designed. The choice is saved under the key pm-a11y ("none" once a visitor has turned
+     everything off, so a system setting does not switch it back on). The boot script in <head> applies the saved
+     choice before first paint (docs/shell.md); this applies it again for pages without it.
+     System settings: "reduce motion" shows Calm motion as on and locked; "increase contrast" turns Higher contrast on
+     until the visitor chooses otherwise. Markup is built here, so every product gets the same panel. The visible
+     label text is hidden from screen readers because each switch already takes its name and description from it. */
+  var A11Y_KEY = 'pm-a11y';
+  var A11Y_OPTIONS = [
+    { id: 'contrast', name: 'Higher contrast', desc: 'Stronger text and borders, quieter background' },
+    { id: 'calm', name: 'Calm motion', desc: 'Stops background animation and text effects' },
+    { id: 'charts', name: 'Color-blind-safe charts', desc: 'Colors that stay distinct, plus patterns on warnings' },
+    { id: 'large', name: 'Larger text and focus', desc: 'Text at 125% and a thicker focus outline' }
+  ];
+  var A11Y_ICON = '<svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="7.2" r="1.3" fill="currentColor" stroke="none"/><path d="M7.5 9.8 12 10.8l4.5-1M12 10.8v3.4M12 14.2l-2.4 4.3M12 14.2l2.4 4.3"/></svg>';
+  function a11yRead() {
+    var v = null;
+    try { v = localStorage.getItem(A11Y_KEY); } catch (e) {}
+    if (v === null && window.matchMedia && matchMedia('(prefers-contrast: more)').matches) v = 'contrast';
+    return (v && v !== 'none') ? v.split(/\s+/).filter(Boolean) : [];
+  }
+  function a11yApply(list) {
+    var root = document.documentElement;
+    if (list.length) root.setAttribute('data-pm-a11y', list.join(' ')); else root.removeAttribute('data-pm-a11y');
+    document.querySelectorAll('[data-a11y-toggle]').forEach(function (b) { b.classList.toggle('is-active', list.length > 0); });
+    try { document.dispatchEvent(new CustomEvent('pm:a11y', { detail: { options: list.slice() } })); } catch (e) {}
+  }
+  /* the four switches, for the header panel (prefix pmA11y) and the phone menu (prefix pmMenuA11y) */
+  function a11yRows(px) {
+    return A11Y_OPTIONS.map(function (o) {
+      return '<label class="pm-a11y-opt"><input class="pm-switch" type="checkbox" role="switch" data-a11y-opt="' + o.id + '" aria-labelledby="' + px + 'N-' + o.id + '" aria-describedby="' + px + 'D-' + o.id + '">' +
+        '<span class="pm-a11y-opt__text" aria-hidden="true"><span class="pm-a11y-opt__name" id="' + px + 'N-' + o.id + '">' + o.name + '</span>' +
+        '<span class="pm-a11y-opt__desc" id="' + px + 'D-' + o.id + '" data-a11y-desc="' + o.id + '">' + o.desc + '</span></span></label>';
+    }).join('');
+  }
+  var THEME_ICON = '<svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  var CHEVRON = '<svg class="pm-icon pm-site-menu__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
+  /* Phone menu: the theme and display options live at the bottom of the full-screen menu instead of in the header
+     (the header has room only for the name and the menu button). A Dark theme switch, then a Display options row that
+     expands the same four switches as the header panel. Both copies stay in step. */
+  function buildMenuSettings() {
+    var menu = document.querySelector('.pm-site-menu[data-menu]');
+    if (!menu || menu.querySelector('.pm-site-menu__settings')) return null;
+    var box = document.createElement('div');
+    box.className = 'pm-site-menu__settings';
+    box.innerHTML =
+      '<label class="pm-site-menu__setting">' + THEME_ICON + '<span class="pm-site-menu__setting-name" id="pmMenuThemeN" aria-hidden="true">Dark theme</span>' +
+      '<input class="pm-switch" type="checkbox" role="switch" data-theme-switch aria-labelledby="pmMenuThemeN"></label>' +
+      '<button class="pm-site-menu__setting pm-site-menu__disclosure" type="button" aria-expanded="false" aria-controls="pmMenuA11y">' + A11Y_ICON +
+      '<span class="pm-site-menu__setting-name">Display options</span>' + CHEVRON + '</button>' +
+      '<div class="pm-site-menu__a11y" id="pmMenuA11y" role="group" aria-label="Display options" hidden>' + a11yRows('pmMenuA11y') +
+      '<div class="pm-a11y-panel__foot"><p class="pm-a11y-panel__note">Your device settings still apply.</p>' +
+      '<button class="pm-btn pm-btn--tertiary pm-a11y-panel__reset" type="button">Reset</button></div></div>';
+    menu.appendChild(box);
+    var disc = box.querySelector('.pm-site-menu__disclosure'), list = box.querySelector('#pmMenuA11y');
+    disc.addEventListener('click', function () {
+      var open = list.hidden;
+      list.hidden = !open;
+      disc.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    return box;
+  }
+
+  function initA11y() {
+    a11yApply(a11yRead());
+    if (document.documentElement.getAttribute('data-a11y-panel') === 'off') return;
+    var btn = document.querySelector('[data-a11y-toggle]');
+    var header = document.querySelector('.pm-site-header');
+    if (!btn) {
+      var theme = header && header.querySelector('[data-theme-toggle]');
+      if (!theme) return;
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pm-btn pm-btn--ghost pm-btn--icon-only pm-a11y-toggle';
+      btn.setAttribute('data-a11y-toggle', '');
+      theme.parentNode.insertBefore(btn, theme);
+    }
+    if (!btn.innerHTML.trim()) btn.innerHTML = A11Y_ICON;
+    btn.setAttribute('aria-label', 'Display options');
+    btn.setAttribute('title', 'Display options');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'pmA11yPanel');
+
+    var panel = document.createElement('div');
+    panel.className = 'pm-a11y-panel';
+    panel.id = 'pmA11yPanel';
+    panel.hidden = true;
+    panel.setAttribute('role', 'group');
+    panel.setAttribute('aria-labelledby', 'pmA11yTitle');
+    var rows = a11yRows('pmA11y');
+    panel.innerHTML = '<p class="pm-a11y-panel__title" id="pmA11yTitle">Display options</p>' +
+      '<p class="pm-a11y-panel__intro">Adjust how this site looks and moves. Your choices are saved in this browser and apply on every page.</p>' +
+      rows +
+      '<div class="pm-a11y-panel__foot"><p class="pm-a11y-panel__note">Your device settings still apply.</p>' +
+      '<button class="pm-btn pm-btn--tertiary pm-a11y-panel__reset" type="button">Reset</button></div>';
+    (header || document.body).appendChild(panel);
+    var menuBox = buildMenuSettings();
+
+    var switches = document.querySelectorAll('[data-a11y-opt]');
+    var osCalm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    function sync() {
+      var on = a11yRead();
+      switches.forEach(function (sw) {
+        var id = sw.getAttribute('data-a11y-opt');
+        var locked = id === 'calm' && osCalm && osCalm.matches;
+        sw.checked = locked || on.indexOf(id) > -1;
+        sw.disabled = !!locked;
+        if (id === 'calm') document.querySelectorAll('[data-a11y-desc="calm"]').forEach(function (d) { d.textContent = locked ? 'On in your device settings' : A11Y_OPTIONS[1].desc; });
+      });
+    }
+    function save(list) {
+      try { localStorage.setItem(A11Y_KEY, list.length ? list.join(' ') : 'none'); } catch (e) {}
+      a11yApply(list);
+    }
+    switches.forEach(function (sw) {
+      sw.addEventListener('change', function () {
+        /* read the switches of the copy that changed; the other copy follows in sync() */
+        var scope = sw.closest('.pm-a11y-panel, .pm-site-menu__a11y') || document;
+        var list = [];
+        scope.querySelectorAll('[data-a11y-opt]').forEach(function (x) { if (x.checked && !x.disabled) list.push(x.getAttribute('data-a11y-opt')); });
+        save(list);
+        sync();
+      });
+    });
+    document.querySelectorAll('.pm-a11y-panel__reset').forEach(function (r) {
+      r.addEventListener('click', function () {
+        try { localStorage.removeItem(A11Y_KEY); } catch (e) {}
+        a11yApply(a11yRead()); sync();
+      });
+    });
+    function open() {
+      sync();
+      panel.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      var first = panel.querySelector('[data-a11y-opt]:not(:disabled)');
+      if (first) first.focus();
+    }
+    function close(refocus) {
+      if (panel.hidden) return;
+      panel.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      if (refocus) btn.focus();
+    }
+    btn.addEventListener('click', function () { if (panel.hidden) open(); else close(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden && (panel.contains(document.activeElement) || document.activeElement === btn)) { e.stopPropagation(); close(true); }
+    }, true);
+    document.addEventListener('click', function (e) {
+      if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) close(false);
+    });
+    panel.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== btn) close(false);
+    });
+    if (osCalm && osCalm.addEventListener) osCalm.addEventListener('change', sync);
+    sync();
+  }
+
   /* ---- contextual help (.pm-help): click or tap pins a card open; Escape or a click elsewhere closes it.
      Hover and keyboard focus open it through CSS. An open card is kept inside the window. Works for helps
      added after load (event delegation). */
   function initHelp() {
     function cardOf(help) { return help && help.querySelector(':scope > .pm-help__card'); }
+    // Anchor the card to its icon, not to the wrapper: offsets of the button's edges inside the wrapper's padding box
+    function anchor(help, card, btn) {
+      var hr = help.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      var bl = help.clientLeft, bt = help.clientTop;
+      var set = function (k, v) { card.style.setProperty('--pm-help-anchor-' + k, Math.round(v) + 'px'); };
+      set('start', br.left - hr.left - bl);
+      set('center', br.left - hr.left - bl + br.width / 2);
+      set('end', hr.right - br.right - bl);
+      set('bottom', br.bottom - hr.top - bt);
+      set('top', hr.bottom - br.top - bt);
+    }
     function fit(help) {
       var card = cardOf(help); if (!card) return;
+      var btn = help.querySelector('.pm-help__btn');
+      if (btn) anchor(help, card, btn);
       card.style.removeProperty('--pm-help-x');
       if (!help.dataset.helpPlace) help.dataset.helpPlace = help.classList.contains('pm-help--above') ? 'above' : 'below';
       help.classList.toggle('pm-help--above', help.dataset.helpPlace === 'above');
@@ -1008,8 +1204,8 @@ window.pmShell = (function () {
         if (r.right > vw - pad) dx = vw - pad - r.right;
         if (r.left + dx < pad) dx = pad - r.left;
         if (dx) card.style.setProperty('--pm-help-x', (base + dx) + 'px');
-        var hr = help.getBoundingClientRect();
-        if (r.bottom > vh - pad && hr.top > r.height + pad) help.classList.add('pm-help--above');
+        var ar = (btn || help).getBoundingClientRect();
+        if (r.bottom > vh - pad && ar.top > r.height + pad) help.classList.add('pm-help--above');
       });
     }
     function close(help) {
@@ -1050,9 +1246,18 @@ window.pmShell = (function () {
     ['pointerover', 'focusin'].forEach(function (type) {
       document.addEventListener(type, function (e) {
         var btn = e.target.closest && e.target.closest('.pm-help__btn');
-        if (btn) fit(btn.closest('.pm-help'));
+        if (btn) { describe(btn); fit(btn.closest('.pm-help')); }
       });
     });
+    /* screen readers read the card's text with the button (the card shows on focus, so it must be announced too) */
+    var helpN = 0;
+    function describe(btn) {
+      if (btn.hasAttribute('aria-describedby')) return;
+      var card = cardOf(btn.closest('.pm-help')); if (!card) return;
+      if (!card.id) card.id = 'pm-help-card-' + (++helpN);
+      btn.setAttribute('aria-describedby', card.id);
+    }
+    document.querySelectorAll('.pm-help__btn').forEach(describe);
   }
 
   var started = false;
@@ -1061,6 +1266,7 @@ window.pmShell = (function () {
     started = true;
     initFooter();
     initMobileMenu();
+    initA11y();
     initThemeToggle();
     initScrollProgress();
     initScatterGlows();
@@ -1084,5 +1290,5 @@ window.pmShell = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  return { init: init, rand: rand, mixColor: mixColor, numPop: numPop, colorSlots: colorSlots, openImage: openImage, buildTitle: buildTitle };
+  return { init: init, calm: calm, rand: rand, mixColor: mixColor, numPop: numPop, colorSlots: colorSlots, openImage: openImage, buildTitle: buildTitle };
 })();
