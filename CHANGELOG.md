@@ -2,7 +2,7 @@
 
 Breaking changes are marked **Breaking**. Products pin a tag; see `CONTRIBUTING.md`.
 
-## Unreleased
+## v0.15.0 (2026-12-12)
 
 - **Display options (new, visible change):** a "Display options" button before the header's theme switch opens a panel with four switches: Higher contrast, Calm motion, Color-blind-safe charts, and Larger text and focus. Each adds a word to `<html data-pm-a11y>` and is saved as `pm-a11y`. With all off the site looks as before; the only default change is the new 44px button (and, at 861–1140px, nav links one step closer so the row still fits). `docs/a11y-panel.md`.
 - **Phone header (visible change):** below 861px, in a header with a menu, the theme and display options buttons move to the bottom of the full-screen menu (a Dark theme switch and an expandable Display options row). The header keeps the name and the menu button, so the credential no longer runs under the buttons. Headers without a menu keep both buttons.
