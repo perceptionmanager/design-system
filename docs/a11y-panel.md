@@ -14,6 +14,7 @@ A button in the header, before the theme switch, opens a small panel of switches
 - `shell.js` builds the button and panel, so every product gets the same ones. It puts the button before the first `[data-theme-toggle]` in `.pm-site-header`. A product can place its own empty `<button data-a11y-toggle>` instead; `<html data-a11y-panel="off">` leaves the panel out (the saved options still apply).
 - The choice is saved under `pm-a11y` as the words above, separated by spaces, or `none` once the visitor has turned everything off. It carries across pages that share a domain.
 - **System settings:** "increase contrast" (`prefers-contrast: more`) turns Higher contrast on until the visitor chooses otherwise. "Reduce motion" shows Calm motion as on and locked; the panel says it is on in the device settings.
+- **Phones:** in a header with a menu, the theme and display options buttons are hidden below 861px and the same controls sit at the bottom of the full-screen menu: a Dark theme switch, then a Display options row that expands the four switches and Reset. Both copies stay in step. A header without a menu (the Lab tools' compact header) keeps both buttons.
 - A dot on the button shows that an option is on. **Reset** clears the saved choice and goes back to the system settings.
 - `pmShell.calm()` is true when motion should stay still (system setting or Calm motion). Product scripts that animate check it, or the attribute directly if they run before `shell.js`.
 - `shell.js` fires `pm:a11y` on `document` with `detail.options` whenever the options change.

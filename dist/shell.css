@@ -238,6 +238,33 @@
   .pm-site-menu__nav a[aria-current="page"] { color: var(--pm-color-text-accent); border-bottom-color: var(--pm-color-accent-primary); }
   .pm-site-menu__cta { display: flex; align-items: center; gap: var(--pm-space-3); }
   .pm-site-menu__cta svg { flex: none; width: .9em; height: .9em; }
+  /* theme and display options at the bottom of the menu (built by shell.js); the menu scrolls when they are open */
+  .pm-site-menu { overflow-y: auto; }
+  .pm-site-menu__settings { display: flex; flex-direction: column; margin-top: auto; padding-top: var(--pm-space-8); }
+  .pm-site-menu__setting {
+    display: flex;
+    align-items: center;
+    gap: var(--pm-space-3);
+    width: 100%;
+    min-height: 56px;
+    padding: var(--pm-space-2) 0;
+    border: 0;
+    border-top: 1px solid var(--pm-color-border-subtle);
+    background: transparent;
+    color: var(--pm-color-text-primary);
+    font: inherit;
+    font-size: var(--pm-type-body-size);
+    font-weight: var(--pm-font-weight-semibold);
+    text-align: left;
+    cursor: pointer;
+  }
+  .pm-site-menu__setting > .pm-icon { flex: none; width: 20px; height: 20px; color: var(--pm-color-text-secondary); }
+  .pm-site-menu__setting-name { flex: 1; }
+  .pm-site-menu__disclosure:focus-visible { outline: var(--pm-focus-ring-width) solid var(--pm-color-focus-ring); outline-offset: var(--pm-focus-ring-offset); }
+  .pm-site-menu__chevron { width: 18px; height: 18px; color: var(--pm-color-text-secondary); }
+  .pm-site-menu__disclosure[aria-expanded="true"] .pm-site-menu__chevron { transform: rotate(180deg); }
+  .pm-site-menu__a11y { padding-left: calc(20px + var(--pm-space-3)); }
+  .pm-site-menu__a11y .pm-a11y-opt:first-child { border-top: 1px solid var(--pm-color-border-subtle); }
 
   @media (max-width: 860px) {
     .pm-site-nav { display: none; }
@@ -615,6 +642,12 @@
     .pm-a11y-toggle.pm-btn { margin-left: auto; margin-right: var(--pm-space-2); }
     .pm-a11y-toggle + .pm-theme-toggle.pm-btn { margin-left: 0; }
     .pm-a11y-panel { right: var(--pm-layout-gutter); }
+    /* phones: with a menu, the theme and display options move to its bottom and the header keeps only the name and
+       the menu button (headers without a menu, such as the Lab tools, keep both buttons) */
+    .pm-site-header__inner:has(.pm-menu-btn) .pm-a11y-toggle,
+    .pm-site-header__inner:has(.pm-menu-btn) .pm-theme-toggle,
+    .pm-site-header:has(.pm-menu-btn) .pm-a11y-panel { display: none; }
+    .pm-site-header__inner:has(.pm-menu-btn) .pm-menu-btn { margin-left: auto; }
   }
   @media (forced-colors: active) {
     .pm-a11y-toggle.is-active::after { forced-color-adjust: none; background: Highlight; box-shadow: none; }

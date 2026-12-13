@@ -66,9 +66,19 @@ window.pmShell = (function () {
     var btns = document.querySelectorAll('[data-theme-toggle]');
     var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
     function isLight() { return root.getAttribute('data-theme') === 'light'; }
+    var switches = document.querySelectorAll('[data-theme-switch]');
     function sync() {
       btns.forEach(function (b) { b.setAttribute('aria-label', isLight() ? 'Switch to dark theme' : 'Switch to light theme'); });
+      switches.forEach(function (sw) { sw.checked = !isLight(); });
     }
+    switches.forEach(function (sw) {
+      sw.addEventListener('change', function () {
+        var next = sw.checked ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('pm-theme', next); } catch (e) {}
+        sync();
+      });
+    });
     btns.forEach(function (b) {
       b.addEventListener('click', function () {
         var next = isLight() ? 'dark' : 'light';
@@ -1029,6 +1039,42 @@ window.pmShell = (function () {
     document.querySelectorAll('[data-a11y-toggle]').forEach(function (b) { b.classList.toggle('is-active', list.length > 0); });
     try { document.dispatchEvent(new CustomEvent('pm:a11y', { detail: { options: list.slice() } })); } catch (e) {}
   }
+  /* the four switches, for the header panel (prefix pmA11y) and the phone menu (prefix pmMenuA11y) */
+  function a11yRows(px) {
+    return A11Y_OPTIONS.map(function (o) {
+      return '<label class="pm-a11y-opt"><input class="pm-switch" type="checkbox" role="switch" data-a11y-opt="' + o.id + '" aria-labelledby="' + px + 'N-' + o.id + '" aria-describedby="' + px + 'D-' + o.id + '">' +
+        '<span class="pm-a11y-opt__text" aria-hidden="true"><span class="pm-a11y-opt__name" id="' + px + 'N-' + o.id + '">' + o.name + '</span>' +
+        '<span class="pm-a11y-opt__desc" id="' + px + 'D-' + o.id + '" data-a11y-desc="' + o.id + '">' + o.desc + '</span></span></label>';
+    }).join('');
+  }
+  var THEME_ICON = '<svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  var CHEVRON = '<svg class="pm-icon pm-site-menu__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
+  /* Phone menu: the theme and display options live at the bottom of the full-screen menu instead of in the header
+     (the header has room only for the name and the menu button). A Dark theme switch, then a Display options row that
+     expands the same four switches as the header panel. Both copies stay in step. */
+  function buildMenuSettings() {
+    var menu = document.querySelector('.pm-site-menu[data-menu]');
+    if (!menu || menu.querySelector('.pm-site-menu__settings')) return null;
+    var box = document.createElement('div');
+    box.className = 'pm-site-menu__settings';
+    box.innerHTML =
+      '<label class="pm-site-menu__setting">' + THEME_ICON + '<span class="pm-site-menu__setting-name" id="pmMenuThemeN" aria-hidden="true">Dark theme</span>' +
+      '<input class="pm-switch" type="checkbox" role="switch" data-theme-switch aria-labelledby="pmMenuThemeN"></label>' +
+      '<button class="pm-site-menu__setting pm-site-menu__disclosure" type="button" aria-expanded="false" aria-controls="pmMenuA11y">' + A11Y_ICON +
+      '<span class="pm-site-menu__setting-name">Display options</span>' + CHEVRON + '</button>' +
+      '<div class="pm-site-menu__a11y" id="pmMenuA11y" role="group" aria-label="Display options" hidden>' + a11yRows('pmMenuA11y') +
+      '<div class="pm-a11y-panel__foot"><p class="pm-a11y-panel__note">Your device settings still apply.</p>' +
+      '<button class="pm-btn pm-btn--tertiary pm-a11y-panel__reset" type="button">Reset</button></div></div>';
+    menu.appendChild(box);
+    var disc = box.querySelector('.pm-site-menu__disclosure'), list = box.querySelector('#pmMenuA11y');
+    disc.addEventListener('click', function () {
+      var open = list.hidden;
+      list.hidden = !open;
+      disc.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    return box;
+  }
+
   function initA11y() {
     a11yApply(a11yRead());
     if (document.documentElement.getAttribute('data-a11y-panel') === 'off') return;
@@ -1055,19 +1101,16 @@ window.pmShell = (function () {
     panel.hidden = true;
     panel.setAttribute('role', 'group');
     panel.setAttribute('aria-labelledby', 'pmA11yTitle');
-    var rows = A11Y_OPTIONS.map(function (o) {
-      return '<label class="pm-a11y-opt"><input class="pm-switch" type="checkbox" role="switch" data-a11y-opt="' + o.id + '" aria-labelledby="pmA11yN-' + o.id + '" aria-describedby="pmA11yD-' + o.id + '">' +
-        '<span class="pm-a11y-opt__text" aria-hidden="true"><span class="pm-a11y-opt__name" id="pmA11yN-' + o.id + '">' + o.name + '</span>' +
-        '<span class="pm-a11y-opt__desc" id="pmA11yD-' + o.id + '">' + o.desc + '</span></span></label>';
-    }).join('');
+    var rows = a11yRows('pmA11y');
     panel.innerHTML = '<p class="pm-a11y-panel__title" id="pmA11yTitle">Display options</p>' +
       '<p class="pm-a11y-panel__intro">Adjust how this site looks and moves. Your choices are saved in this browser and apply on every page.</p>' +
       rows +
       '<div class="pm-a11y-panel__foot"><p class="pm-a11y-panel__note">Your device settings still apply.</p>' +
       '<button class="pm-btn pm-btn--tertiary pm-a11y-panel__reset" type="button">Reset</button></div>';
     (header || document.body).appendChild(panel);
+    var menuBox = buildMenuSettings();
 
-    var switches = panel.querySelectorAll('[data-a11y-opt]');
+    var switches = document.querySelectorAll('[data-a11y-opt]');
     var osCalm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
     function sync() {
       var on = a11yRead();
@@ -1076,8 +1119,7 @@ window.pmShell = (function () {
         var locked = id === 'calm' && osCalm && osCalm.matches;
         sw.checked = locked || on.indexOf(id) > -1;
         sw.disabled = !!locked;
-        var d = panel.querySelector('#pmA11yD-' + id);
-        if (id === 'calm') d.textContent = locked ? 'On in your device settings' : A11Y_OPTIONS[1].desc;
+        if (id === 'calm') document.querySelectorAll('[data-a11y-desc="calm"]').forEach(function (d) { d.textContent = locked ? 'On in your device settings' : A11Y_OPTIONS[1].desc; });
       });
     }
     function save(list) {
@@ -1086,14 +1128,19 @@ window.pmShell = (function () {
     }
     switches.forEach(function (sw) {
       sw.addEventListener('change', function () {
+        /* read the switches of the copy that changed; the other copy follows in sync() */
+        var scope = sw.closest('.pm-a11y-panel, .pm-site-menu__a11y') || document;
         var list = [];
-        switches.forEach(function (x) { if (x.checked && !x.disabled) list.push(x.getAttribute('data-a11y-opt')); });
+        scope.querySelectorAll('[data-a11y-opt]').forEach(function (x) { if (x.checked && !x.disabled) list.push(x.getAttribute('data-a11y-opt')); });
         save(list);
+        sync();
       });
     });
-    panel.querySelector('.pm-a11y-panel__reset').addEventListener('click', function () {
-      try { localStorage.removeItem(A11Y_KEY); } catch (e) {}
-      a11yApply(a11yRead()); sync();
+    document.querySelectorAll('.pm-a11y-panel__reset').forEach(function (r) {
+      r.addEventListener('click', function () {
+        try { localStorage.removeItem(A11Y_KEY); } catch (e) {}
+        a11yApply(a11yRead()); sync();
+      });
     });
     function open() {
       sync();
