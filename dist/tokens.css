@@ -388,6 +388,9 @@
     --pm-spinner-size: var(--pm-space-4);
     --pm-spinner-track: var(--pm-color-border-subtle);
     --pm-spinner-indicator: var(--pm-color-text-accent-secondary);
+    /* filter */
+    --pm-filter-label-gap: var(--pm-space-6);
+    --pm-filter-option-gap: var(--pm-space-2);
   }
 
   /* ===== mode: light ===== */

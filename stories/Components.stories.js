@@ -50,6 +50,9 @@ export const PillAndTag = {
         col('Selected', pill('Product discovery', ' aria-pressed="true"', 1)) +
         col('Focus', pill('Ops and strategy', ' aria-pressed="false" data-state="focus"', 1)) +
         col('Disabled', pill('Archived', ' aria-pressed="false" disabled', 0))) +
+      row('Filter group: caps label, 24px (filter.label-gap), then the pills',
+        '<div class="pm-filter" role="group" aria-labelledby="sbFilterL"><p class="pm-filter__label" id="sbFilterL">Domain</p><div class="pm-filter__options">' +
+        pill('All', ' aria-pressed="true"', 13) + pill('Aviation', ' aria-pressed="false"', 4) + pill('Healthcare', ' aria-pressed="false"', 2) + '</div></div>') +
       row('Tag', '<span class="pm-tag">Tokens</span><span class="pm-tag">WCAG 2.2</span>'),
     );
   },

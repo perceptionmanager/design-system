@@ -143,6 +143,20 @@
   /* tertiary text is under 4.5:1 on the selected tint, so the count steps up to secondary there */
   .pm-pill--interactive[aria-pressed="true"] .pm-pill__count, .pm-pill--interactive[aria-selected="true"] .pm-pill__count { color: var(--pm-color-text-secondary); }
   @media (max-width: 860px) { .pm-pill { font-size: var(--pm-type-caption-size); letter-spacing: 0; } }
+
+  /* ---- Filter group ----
+     A caps label above a row of interactive pills. Give the group role="group" and a name: aria-labelledby the label
+     when the label names the choice, otherwise an aria-label. The gap between label and pills is a token, so every
+     product keeps the same breathing room. */
+  .pm-filter { display: flex; flex-direction: column; align-items: flex-start; gap: var(--pm-filter-label-gap); }
+  .pm-filter__label {
+    margin: 0;
+    font-size: var(--pm-type-caption-size);
+    letter-spacing: var(--pm-font-tracking-caps);
+    text-transform: uppercase;
+    color: var(--pm-color-text-tertiary);
+  }
+  .pm-filter__options { display: flex; flex-wrap: wrap; gap: var(--pm-filter-option-gap); }
   .pm-pill__dot {
     width: 6px; height: 6px; border-radius: 50%;
     background: var(--pm-color-status-success);
@@ -665,6 +679,8 @@
   .pm-modal__close svg { width: 18px; height: 18px; }
   .pm-modal__close:hover, .pm-modal__close[data-state="hover"] { border-color: var(--pm-color-border-interactive-hover); color: var(--pm-color-text-interactive-hover); }
   .pm-modal__close:focus-visible, .pm-modal__close[data-state="focus"] { outline: var(--pm-focus-ring-width) solid var(--pm-color-focus-ring); outline-offset: var(--pm-focus-ring-offset); }
+  /* a zoomed picture's scroll area takes focus so the arrow keys move it; the ring sits inside its edge */
+  .pm-modal.is-zoomed .pm-modal__body:focus-visible { outline: var(--pm-focus-ring-width) solid var(--pm-color-focus-ring); outline-offset: calc(-1 * var(--pm-focus-ring-width)); }
   .pm-modal__panel {
     display: flex;
     flex-direction: column;

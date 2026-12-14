@@ -35,32 +35,81 @@ window.pmShell = (function () {
       /(^|\s)calm(\s|$)/.test(document.documentElement.getAttribute('data-pm-a11y') || '');
   }
 
-  /* ---- mobile menu overlay ---- */
+  /* ---- mobile menu overlay ----
+     The open menu covers the whole screen, so it acts as a modal dialog: focus moves to its Close button,
+     Tab stays inside it, and the page behind it is inert (no focus, hidden from screen readers) until it closes.
+     Closing with the Close button or Escape returns focus to the menu button. */
   function initMobileMenu() {
     var openers = document.querySelectorAll('[data-menu-open]');
     var closers = document.querySelectorAll('[data-menu-close]');
     var overlays = document.querySelectorAll('.pm-site-menu[data-menu]');
- 
+    var made = [], lastOpener = null;
+
+    overlays.forEach(function (o) {
+      if (!o.hasAttribute('role')) o.setAttribute('role', 'dialog');
+      o.setAttribute('aria-modal', 'true');
+      if (!o.hasAttribute('aria-label') && !o.hasAttribute('aria-labelledby')) o.setAttribute('aria-label', 'Menu');
+    });
+    function openOverlay() { return document.querySelector('.pm-site-menu[data-menu].is-open'); }
+    function visible(el) { return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length); }
+    function focusables(o) {
+      return Array.prototype.filter.call(o.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'), visible);
+    }
+    /* make everything outside the menu inert: the siblings of the menu and of each of its ancestors up to <body> */
+    function setInert(o) {
+      for (var el = o; el && el !== document.body && el.parentElement; el = el.parentElement) {
+        Array.prototype.forEach.call(el.parentElement.children, function (sib) {
+          if (sib === el || sib.inert || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(sib.tagName)) return;
+          sib.inert = true; made.push(sib);
+        });
+      }
+    }
+    function clearInert() { made.forEach(function (el) { el.inert = false; }); made = []; }
+
     function setExpanded(v) { openers.forEach(function (btn) { btn.setAttribute('aria-expanded', v ? 'true' : 'false'); }); }
     /* while the menu is open the page beneath is locked, so scrolling stays in the menu */
-    function open() { overlays.forEach(function (o) { o.classList.add('is-open'); }); document.documentElement.classList.add('pm-menu-open'); setExpanded(true); }
-    function close() { overlays.forEach(function (o) { o.classList.remove('is-open'); }); document.documentElement.classList.remove('pm-menu-open'); setExpanded(false); }
+    function open(e) {
+      lastOpener = (e && e.currentTarget) || openers[0] || null;
+      overlays.forEach(function (o) { o.classList.add('is-open'); });
+      document.documentElement.classList.add('pm-menu-open'); setExpanded(true);
+      var o = openOverlay();
+      if (o) {
+        clearInert(); setInert(o);
+        var first = o.querySelector('[data-menu-close]');
+        if (!first || !visible(first)) first = focusables(o)[0];
+        if (first) first.focus();
+      }
+    }
+    /* refocus: true when the person closed the menu (Close button, Escape), not when a link in it was followed */
+    function close(refocus) {
+      var wasOpen = !!openOverlay();
+      overlays.forEach(function (o) { o.classList.remove('is-open'); });
+      document.documentElement.classList.remove('pm-menu-open'); setExpanded(false);
+      clearInert();
+      if (wasOpen && refocus === true) { var b = lastOpener || openers[0]; if (b && visible(b)) b.focus(); }
+    }
     /* a menu left open when the window widens to desktop must not keep the page locked */
     if (window.matchMedia) {
       var wide = matchMedia('(min-width: 861px)');
-      if (wide.addEventListener) wide.addEventListener('change', function (e) { if (e.matches && !document.documentElement.matches('[data-pm-a11y~="large"]')) close(); });
+      if (wide.addEventListener) wide.addEventListener('change', function (e) { if (e.matches && !document.documentElement.matches('[data-pm-a11y~="large"]')) close(false); });
     }
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && document.querySelector('.pm-site-menu[data-menu].is-open')) {
-        close();
-        if (openers[0]) openers[0].focus();
-      }
+      var o = openOverlay();
+      if (!o) return;
+      if (e.key === 'Escape') { close(true); return; }
+      if (e.key !== 'Tab') return;
+      var f = focusables(o);
+      if (!f.length) { e.preventDefault(); return; }
+      var first = f[0], last = f[f.length - 1], a = document.activeElement;
+      if (!o.contains(a)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
     });
 
     openers.forEach(function (btn) { btn.addEventListener('click', open); });
-    closers.forEach(function (btn) { btn.addEventListener('click', close); });
+    closers.forEach(function (btn) { btn.addEventListener('click', function () { close(true); }); });
     overlays.forEach(function (o) {
-      o.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', close); });
+      o.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { close(false); }); });
     });
   }
  
@@ -741,6 +790,39 @@ window.pmShell = (function () {
         '<span>Built with ' + built + ', source on ' + footerLogo('github') +
         ' GitHub, deployed on ' + footerLogo('vercel') + ' Vercel. Validated by ' + footerLogo('human', 'pm-site-footer__logo--human') + ' human.</span>' +
         '</div>';
+      f.querySelectorAll('.pm-site-footer__logo').forEach(function (l, i) { l.style.setProperty('--pm-logo-i', i); });
+    });
+    initFooterFlip();
+  }
+  /* the logos flip once each time the reader scrolls to the very bottom (and again after scrolling well away and back).
+     Nothing happens on a page too short to scroll, or under reduce motion / Calm motion. */
+  function initFooterFlip() {
+    var footers = document.querySelectorAll('.pm-site-footer');
+    if (!footers.length) return;
+    var armed = true, ticking = false;
+    function check() {
+      ticking = false;
+      var doc = document.documentElement, room = doc.scrollHeight - window.innerHeight;
+      if (room < 40) return;
+      var fromBottom = room - window.scrollY;
+      if (armed && fromBottom <= 2) {
+        armed = false;
+        if (calm()) return;
+        footers.forEach(function (f) {
+          f.classList.remove('is-flipping');
+          void f.offsetWidth;                                             // restart the animation
+          f.classList.add('is-flipping');
+        });
+      } else if (!armed && fromBottom > 160) {
+        armed = true;
+      }
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(check); } }, { passive: true });
+    footers.forEach(function (f) {
+      f.addEventListener('animationend', function (e) {
+        var logos = f.querySelectorAll('.pm-site-footer__logo');
+        if (e.target === logos[logos.length - 1]) f.classList.remove('is-flipping');
+      });
     });
   }
 
@@ -769,12 +851,25 @@ window.pmShell = (function () {
     imageModal = dlg;
     return dlg;
   }
+  /* screen-reader and keyboard users can't see that the picture zooms, so the dialog describes how */
+  function zoomHint(dlg) {
+    if (dlg.querySelector('.pm-modal__hint') || !dlg.querySelector('.pm-modal__img')) return;
+    var id = (dlg.id || 'pmImageModal') + 'Hint';
+    var hint = document.createElement('p');
+    hint.id = id;
+    hint.className = 'pm-modal__hint pm-visually-hidden';
+    hint.textContent = 'To zoom, select the picture or press Control plus and Control minus. When zoomed, use the arrow keys to move around.';
+    dlg.appendChild(hint);
+    var d = dlg.getAttribute('aria-describedby');
+    dlg.setAttribute('aria-describedby', d ? d + ' ' + id : id);
+  }
   function openImage(src, alt) {
     var dlg = getImageModal();
     var img = dlg.querySelector('.pm-modal__img');
     img.src = src;
     img.alt = alt || '';
     if (alt) dlg.setAttribute('aria-label', alt);
+    zoomHint(dlg);
     if (!dlg.open) dlg.showModal();
   }
   /* ---- zoom in the image modal ----
@@ -789,7 +884,20 @@ window.pmShell = (function () {
     function openDialog() { return document.querySelector('.pm-modal[open]'); }
     function parts(dlg) { return { img: dlg.querySelector('.pm-modal__img'), body: dlg.querySelector('.pm-modal__body') }; }
     function ready(dlg) { if (!dlg.__zoomReady) { dlg.__zoomReady = true; dlg.addEventListener('close', function () { fit(dlg); }); } }
-    function fit(dlg) { var p = parts(dlg); dlg.classList.remove('is-zoomed'); dlg.__fitW = 0; if (p.img) p.img.style.width = ''; }
+    function fit(dlg) {
+      var p = parts(dlg); dlg.classList.remove('is-zoomed'); dlg.__fitW = 0; if (p.img) p.img.style.width = '';
+      if (p.body && p.body.hasAttribute('data-pm-zoom-focus')) {
+        var had = document.activeElement === p.body;
+        p.body.removeAttribute('tabindex'); p.body.removeAttribute('role'); p.body.removeAttribute('aria-label'); p.body.removeAttribute('data-pm-zoom-focus');
+        if (had) { var c = dlg.querySelector('.pm-modal__close'); if (c) c.focus(); }
+      }
+    }
+    /* a zoomed picture scrolls inside the body; making the body focusable lets the arrow keys move it */
+    function focusable(dlg) {
+      var p = parts(dlg); if (!p.body || p.body.hasAttribute('tabindex')) return;
+      p.body.setAttribute('tabindex', '0'); p.body.setAttribute('role', 'region'); p.body.setAttribute('data-pm-zoom-focus', '');
+      p.body.setAttribute('aria-label', 'Zoomed picture. Use the arrow keys to move around, Control minus to zoom out.');
+    }
     // zoom to width w; (ax, ay) is the screen point that stays put (default: the middle of the view)
     function zoomTo(dlg, w, ax, ay) {
       var p = parts(dlg); if (!p.img || !p.body) return;
@@ -802,6 +910,7 @@ window.pmShell = (function () {
       if (ax === undefined) { var c = dlg.classList.contains('is-zoomed') ? p.body.getBoundingClientRect() : r; ax = c.left + c.width / 2; ay = c.top + c.height / 2; }
       var fx = (ax - r.left) / r.width, fy = (ay - r.top) / r.height;
       dlg.classList.add('is-zoomed');
+      focusable(dlg);
       p.img.style.width = Math.round(w) + 'px';
       var b = p.body.getBoundingClientRect();
       p.body.scrollLeft = fx * p.img.offsetWidth - (ax - b.left);
@@ -821,7 +930,11 @@ window.pmShell = (function () {
     document.addEventListener('keydown', function (e) {
       var dlg = openDialog();
       if (!dlg || !(e.ctrlKey || e.metaKey) || !parts(dlg).img) return;
-      if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomTo(dlg, current(dlg) * STEP); }
+      if (e.key === '+' || e.key === '=') {
+        e.preventDefault(); zoomTo(dlg, current(dlg) * STEP);
+        var b = parts(dlg).body;                                         // zoomed from the keyboard: the arrows should work next
+        if (dlg.classList.contains('is-zoomed') && b && document.activeElement !== b) b.focus({ preventScroll: true });
+      }
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomTo(dlg, current(dlg) / STEP); }
       else if (e.key === '0') { e.preventDefault(); fit(dlg); }
     });

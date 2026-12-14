@@ -316,6 +316,14 @@
   /* tool logos inline with the "Built with" line (sprite: dist/logos.svg) */
   .pm-site-footer__logo { display: inline-block; width: .72em; height: .72em; margin-left: .3em; margin-right: -.12em; fill: var(--pm-color-text-primary); vertical-align: baseline; }
   .pm-site-footer__logo--human { width: .6em; height: .92em; margin-left: .25em; margin-right: -.1em; vertical-align: -.1em; }
+  /* on reaching the very bottom of the page, the logos turn once around their vertical axis, one after another
+     (shell.js adds .is-flipping and sets --pm-logo-i on each); still under reduce motion and Calm motion */
+  @keyframes pm-logo-flip { from { transform: perspective(40em) rotateY(0deg); } to { transform: perspective(40em) rotateY(360deg); } }
+  .pm-site-footer.is-flipping .pm-site-footer__logo {
+    animation: pm-logo-flip 700ms cubic-bezier(.45, 0, .25, 1) both;
+    animation-delay: calc(var(--pm-logo-i, 0) * 90ms);
+  }
+  @media (prefers-reduced-motion: reduce) { .pm-site-footer.is-flipping .pm-site-footer__logo { animation: none; } }
 
   /* ---- Magnetic buttons: shell.js moves [data-magnetic] toward the pointer ---- */
   [data-magnetic] { transition: transform var(--pm-duration-fast) var(--pm-easing-emphasized); }

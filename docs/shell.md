@@ -132,7 +132,7 @@ All of it is off with reduced motion, apart from the color, which changes slowly
 
 ## Behavior notes
 
-- **Menu:** the button opens the full-screen menu below 861px; Escape or any link closes it; after Escape, focus returns to the menu button.
+- **Menu:** the button opens the full-screen menu below 861px. The open menu is a modal dialog (`role="dialog"`, `aria-modal="true"`, added by `shell.js`): focus moves to the Close button, Tab stays inside the menu, and the rest of the page is `inert` until it closes. Escape or the Close button closes it and returns focus to the menu button; any link closes it too.
 - **Theme switch:** flips `data-theme` on `<html>` and saves it as `pm-theme`. A change of the system setting wins over a saved choice.
 - **Display options:** a button before the theme switch opens a panel with Higher contrast, Calm motion, Color-blind-safe charts and Larger text and focus. See `docs/a11y-panel.md`. On phones, in a header with a menu, the theme switch and display options move to the bottom of the menu and the header keeps only the name and the menu button.
 - **Scroll stops below the header:** `html` gets `scroll-padding-top` of the header height plus `--pm-sticky-extra` plus 16px, so keyboard focus, in-page links and find-in-page never land under the fixed header (WCAG 2.4.11). A product with more sticky bars sets `--pm-sticky-extra` on `<html>`.
