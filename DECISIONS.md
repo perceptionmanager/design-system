@@ -1,5 +1,11 @@
 # Decision log
 
+## 2026-12-14: Keyboard fixes from the design system accessibility audit
+The audit (WCAG 2.2 AA, all Storybook stories plus the shell on perceptionmanager.com) found two keyboard problems, both in `shell.js`:
+1. **Phone menu:** Tab moved focus behind the open full-screen menu, where it could not be seen. The menu now behaves as a modal dialog (focus in, Tab kept inside, page `inert`). Chosen over a Tab trap alone because `inert` also keeps screen readers out of the hidden page.
+2. **Image zoom:** a zoomed picture could only be moved by mouse. Its scroll area is now focusable while zoomed, so the browser's own arrow-key scrolling moves it; no custom key handling was added.
+Behaviour only: the default look is unchanged (screenshots compared before and after).
+
 ## 2026-10-07: Foundations approved
 Based on the audit in `docs/audit/` (5,936 declarations from perceptionmanager.com).
 
