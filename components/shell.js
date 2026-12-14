@@ -790,6 +790,39 @@ window.pmShell = (function () {
         '<span>Built with ' + built + ', source on ' + footerLogo('github') +
         ' GitHub, deployed on ' + footerLogo('vercel') + ' Vercel. Validated by ' + footerLogo('human', 'pm-site-footer__logo--human') + ' human.</span>' +
         '</div>';
+      f.querySelectorAll('.pm-site-footer__logo').forEach(function (l, i) { l.style.setProperty('--pm-logo-i', i); });
+    });
+    initFooterFlip();
+  }
+  /* the logos flip once each time the reader scrolls to the very bottom (and again after scrolling well away and back).
+     Nothing happens on a page too short to scroll, or under reduce motion / Calm motion. */
+  function initFooterFlip() {
+    var footers = document.querySelectorAll('.pm-site-footer');
+    if (!footers.length) return;
+    var armed = true, ticking = false;
+    function check() {
+      ticking = false;
+      var doc = document.documentElement, room = doc.scrollHeight - window.innerHeight;
+      if (room < 40) return;
+      var fromBottom = room - window.scrollY;
+      if (armed && fromBottom <= 2) {
+        armed = false;
+        if (calm()) return;
+        footers.forEach(function (f) {
+          f.classList.remove('is-flipping');
+          void f.offsetWidth;                                             // restart the animation
+          f.classList.add('is-flipping');
+        });
+      } else if (!armed && fromBottom > 160) {
+        armed = true;
+      }
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(check); } }, { passive: true });
+    footers.forEach(function (f) {
+      f.addEventListener('animationend', function (e) {
+        var logos = f.querySelectorAll('.pm-site-footer__logo');
+        if (e.target === logos[logos.length - 1]) f.classList.remove('is-flipping');
+      });
     });
   }
 
