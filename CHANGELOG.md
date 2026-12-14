@@ -4,8 +4,9 @@ Breaking changes are marked **Breaking**. Products pin a tag; see `CONTRIBUTING.
 
 ## v0.15.1 (2026-12-14)
 
-Accessibility fixes from the design system audit (`DECISIONS.md`, 2026-12-14). No visual change and no markup change; products only need the new tag.
+Accessibility fixes from the design system audit (`DECISIONS.md`, 2026-12-14), and a filter group component. No visual change to existing components and no markup change; products only need the new tag.
 
+- **Filter group (new):** `.pm-filter` with `.pm-filter__label` (caps caption) above `.pm-filter__options` (a row of `.pm-pill--interactive`). New component tokens `filter.label-gap` (24px) and `filter.option-gap` (8px). See `docs/filters.md`.
 - **Fix: phone menu keeps keyboard focus (WCAG 2.4.3, 2.4.11):** the open full-screen menu now acts as a modal dialog. Focus moves to its Close button, Tab and Shift+Tab stay inside it, and the page behind it is `inert` (no focus, hidden from screen readers) until it closes. The menu gets `role="dialog"`, `aria-modal="true"` and `aria-label="Menu"` (an existing role or label is kept). The Close button and Escape return focus to the menu button; following a link does not.
 - **Fix: zoomed pictures move with the keyboard (WCAG 2.1.1):** while a picture in the image modal is zoomed, its scroll area is focusable (`tabindex="0"`, labelled) so the arrow keys, Page Up/Down and Home/End move it, with an inset focus ring. Zooming with Ctrl + moves focus there; fitting the picture again returns focus to Close. The dialog is described by a visually hidden line explaining how to zoom.
 

@@ -4062,6 +4062,24 @@
     },
     "aliasOf": "color.text.accent-secondary"
   },
+  "filter.label-gap": {
+    "type": "dimension",
+    "tier": "components",
+    "value": {
+      "value": 1.5,
+      "unit": "rem"
+    },
+    "aliasOf": "space.6"
+  },
+  "filter.option-gap": {
+    "type": "dimension",
+    "tier": "components",
+    "value": {
+      "value": 0.5,
+      "unit": "rem"
+    },
+    "aliasOf": "space.2"
+  },
   "$modes": {
     "light": {
       "color.surface.page": {
