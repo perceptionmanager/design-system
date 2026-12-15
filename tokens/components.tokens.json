@@ -291,5 +291,62 @@
       "$value": "{space.2}",
       "$description": "Space between pills, across and between wrapped rows."
     }
+  },
+  "table": {
+    "$description": "Data table: .pm-table inside .pm-table-wrap.",
+    "bg": {
+      "$type": "color",
+      "$value": "{color.surface.card}",
+      "$description": "The wrap behind the rows."
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.border.subtle}",
+      "$description": "The wrap outline and the line between rows."
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.lg}"
+    },
+    "header-bg": {
+      "$type": "color",
+      "$value": "{color.surface.raised}"
+    },
+    "header-text": {
+      "$type": "color",
+      "$value": "{color.text.secondary}"
+    },
+    "header-rule": {
+      "$type": "color",
+      "$value": "{color.border.strong}",
+      "$description": "The line under the column headers."
+    },
+    "row-hover": {
+      "$type": "color",
+      "$value": "{color.surface.tint}"
+    },
+    "sorted-bg": {
+      "$type": "color",
+      "$value": "{color.accent.secondary-subtle}",
+      "$description": "Cells of the sorted column."
+    },
+    "cell-padding-y": {
+      "$type": "dimension",
+      "$value": "{space.3}"
+    },
+    "cell-padding-x": {
+      "$type": "dimension",
+      "$value": "{space.4}"
+    },
+    "edge-padding-x": {
+      "$type": "dimension",
+      "$value": "{space.5}",
+      "$description": "Extra room between the first and last columns and the table border."
+    },
+    "compact-padding-y": {
+      "$type": "dimension",
+      "$value": "{space.2}",
+      "$description": "Row padding in .pm-table--compact (dense working tables)."
+    }
   }
 }
