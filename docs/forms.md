@@ -44,7 +44,7 @@ Group checkboxes and radios in a fieldset, so the question is read with each opt
 
 ## Character count
 
-Give the field a `maxlength` and `data-pm-count`, and `shell.js` (v0.17.0) shows how many characters are left: "42 characters left", in the warning color in the last 10%.
+Give the field a `maxlength` and `data-pm-count`, and `shell.js` (v0.17.0) shows how many characters are left: "42 characters left", in the coral accent text color in the last 10%.
 
 ```html
 <div class="pm-field">
