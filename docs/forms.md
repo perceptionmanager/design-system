@@ -44,7 +44,20 @@ Group checkboxes and radios in a fieldset, so the question is read with each opt
 
 ## Character count
 
-Put the label and a `.pm-field__count` in a `.pm-field__head`. Set `data-state="warning"` near the limit and `data-state="error"` past it, together with `aria-invalid="true"` on the text area. Announce the count politely (`aria-live="polite"` on a visually hidden copy) only when it changes state, not on every keystroke.
+Give the field a `maxlength` and `data-pm-count`, and `shell.js` (v0.17.0) shows how many characters are left: "42 characters left", in the warning color in the last 10%.
+
+```html
+<div class="pm-field">
+  <div class="pm-field__head"><label class="pm-field__label" for="desc">Description</label><span class="pm-field__count"></span></div>
+  <textarea class="pm-textarea" id="desc" maxlength="400" data-pm-count></textarea>
+</div>
+```
+
+- `data-pm-count` (or `="near"`) shows the count only from 80% used, so short entries look as before; `="always"` shows it all the time.
+- The count goes in the `.pm-field__count` of the field's `.pm-field` (or any wrapper marked `data-pm-field`), or in any element with `data-pm-count-for="<field id>"`, or in a new span after the field.
+- Screen readers hear the count once the person pauses typing (after a second), not on every key, and when they reach the field (it is added to its `aria-describedby`). The visible count is hidden from them so it isn't read twice.
+- `maxlength` stops typing at the limit, so the count never goes past it.
+- If your script changes the text (a clear button, voice input, a suggestion), dispatch `new Event('pm:count')` on the field so the count follows.
 
 ## Sizes and behavior
 

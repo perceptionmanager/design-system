@@ -1518,6 +1518,58 @@ window.pmShell = (function () {
     });
   }
 
+  /* ---- character count ----
+     A field with a maxlength and data-pm-count shows how many characters are left: "42 characters left", turning to the
+     warning color in the last 10%. data-pm-count="near" (the default) shows it only from 80% used, so short entries
+     look as they did; data-pm-count="always" shows it all the time. The count goes in the .pm-field__count of the
+     field's .pm-field (or [data-pm-field]) wrapper, or in the element named by data-pm-count-for="<field id>", or in a new span after the
+     field. Screen readers hear the count when the person pauses typing (one second), not on every key, and on focus
+     through aria-describedby. A page that sets the text from script dispatches a "pm:count" event on the field. */
+  function initCharCount() {
+    var n = 0;
+    function wire(f) {
+      if (f.__pmCount) return;
+      var max = parseInt(f.getAttribute('maxlength'), 10);
+      if (!(max > 0)) return;
+      f.__pmCount = true;
+      var mode = f.getAttribute('data-pm-count') || 'near';
+      var out = (f.id && document.querySelector('[data-pm-count-for="' + f.id + '"]')) ||
+        (f.closest('.pm-field, [data-pm-field]') && f.closest('.pm-field, [data-pm-field]').querySelector('.pm-field__count'));
+      if (!out) { out = document.createElement('span'); out.className = 'pm-field__count'; f.insertAdjacentElement('afterend', out); }
+      out.setAttribute('aria-hidden', 'true');
+      var sr = document.createElement('span');
+      sr.className = 'pm-visually-hidden';
+      sr.id = 'pmCount' + (++n);
+      sr.setAttribute('aria-live', 'polite');
+      out.insertAdjacentElement('afterend', sr);
+      var d = f.getAttribute('aria-describedby');
+      f.setAttribute('aria-describedby', d ? d + ' ' + sr.id : sr.id);
+      var timer = 0;
+      function words(left) { return left === 0 ? 'No characters left' : left === 1 ? '1 character left' : left + ' characters left'; }
+      function paint(announce) {
+        var used = f.value.length, left = Math.max(0, max - used);
+        var show = mode === 'always' || used >= max * 0.8;
+        out.hidden = !show;
+        out.textContent = words(left);
+        if (left <= Math.ceil(max * 0.1)) out.setAttribute('data-state', 'warning'); else out.removeAttribute('data-state');
+        clearTimeout(timer);
+        if (announce && show) timer = setTimeout(function () { sr.textContent = words(left); }, 1000);
+        else if (!show) sr.textContent = '';
+      }
+      f.addEventListener('input', function () { paint(true); });
+      // text set by a page's own script (a clear button, voice input) fires no input event: the page sends pm:count
+      f.addEventListener('pm:count', function () { paint(false); });
+      paint(false);
+    }
+    function scan() { document.querySelectorAll('input[maxlength][data-pm-count], textarea[maxlength][data-pm-count]').forEach(wire); }
+    scan();
+    if (typeof MutationObserver === 'function') {
+      var queued = false;
+      new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; scan(); }); })
+        .observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
   /* ---- search fields ----
      Each .pm-search gets a "Clear search" button after its input, shown while the input holds text. A press empties the
      input, fires "input" (so a page's filter runs as if the person had deleted the text) and returns focus to it. */
@@ -1634,6 +1686,7 @@ window.pmShell = (function () {
     initTables();
     initDrawer();
     initSearch();
+    initCharCount();
     initInPageNav();
     // the shared stat bar's figures pop in when it scrolls into view; a page that fills them later marks the bar
     // data-num-pop="manual" and calls pmShell.numPop(bar, '.pm-stat__value') once the numbers are in
