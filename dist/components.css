@@ -158,6 +158,9 @@
     background: var(--pm-table-bg);
   }
   .pm-table-wrap:has(> .pm-table--sticky) { overflow: clip; }
+  /* --flush: no outline, background or radius, for a table that already sits in a card */
+  .pm-table-wrap--flush { border: 0; border-radius: 0; background: transparent; }
+  .pm-table-wrap--flush .pm-table--pin-first :is(th, td):first-child, .pm-table-wrap--flush .pm-table--pin-first tbody tr:hover > :first-child { background: var(--pm-color-surface-card); }
   /* while it overflows, shell.js makes the wrap a focusable region so the arrow keys scroll it */
   .pm-table-wrap:focus-visible { outline: var(--pm-focus-ring-width) solid var(--pm-color-focus-ring); outline-offset: var(--pm-focus-ring-offset); }
   .pm-table {
@@ -223,7 +226,9 @@
   }
   .pm-table__sort:hover { color: var(--pm-color-text-interactive-hover); }
   .pm-table__sort:focus-visible { outline: var(--pm-focus-ring-width) solid var(--pm-color-focus-ring); outline-offset: calc(-1 * var(--pm-focus-ring-width)); }
-  .pm-table__sort::after { content: ""; display: inline-block; min-width: .6em; }
+  /* a faint ↕ on a sortable column that isn't sorted, so it reads as sortable; ↑ or ↓ once it is */
+  .pm-table__sort::after { content: "\2195"; display: inline-block; min-width: .6em; opacity: .45; }
+  th[aria-sort="ascending"] > .pm-table__sort::after, th[aria-sort="descending"] > .pm-table__sort::after, .pm-table__sort[data-dir]::after { opacity: 1; }
   th[aria-sort="ascending"] > .pm-table__sort::after, .pm-table__sort[data-dir="asc"]::after { content: "\2191"; }
   th[aria-sort="descending"] > .pm-table__sort::after, .pm-table__sort[data-dir="desc"]::after { content: "\2193"; }
   .pm-table thead th:is([aria-sort="ascending"], [aria-sort="descending"], [data-sorted]) {

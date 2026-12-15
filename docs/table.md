@@ -44,7 +44,7 @@ A sortable header holds a button, and the header carries `aria-sort`:
 <th scope="col" aria-sort="descending"><button type="button" class="pm-table__sort">Fit</button></th>
 ```
 
-- The button keeps a 44px target and shows an arrow for `ascending` (↑) or `descending` (↓). `aria-sort="none"` on the other sortable headers tells screen readers they can be sorted.
+- The button keeps a 44px target and shows a faint ↕ while the column isn't sorted, then ↑ for `ascending` or ↓ for `descending`. `aria-sort="none"` on the other sortable headers tells screen readers they can be sorted.
 - The sorted header turns secondary-accent with an underline; give the sorted column's cells `data-sorted` to tint them (`table.sorted-bg`).
 - Your script sorts the rows and updates `aria-sort`. Announce the new order in a `role="status"` line if it is not obvious.
 - Older markup that sets `data-dir="asc|desc"` on the button and `data-sorted` on the header still works.
@@ -53,6 +53,7 @@ A sortable header holds a button, and the header carries `aria-sort`:
 
 | Modifier | Use |
 | --- | --- |
+| `.pm-table-wrap--flush` | On the wrap: no outline, background or radius, for a table that already sits in a card. |
 | `.pm-table--compact` | Dense working tables (Job Finder): rows padded `table.compact-padding-y` (4px), cells centered vertically. |
 | `.pm-table--sticky` | Column headers stay under the fixed site header while the page scrolls. The wrap clips instead of scrolling, so give the table room (or a `min-width` with its own scroll container). |
 | `.pm-table--pin-first` | The first column stays in place while the table scrolls sideways. |
