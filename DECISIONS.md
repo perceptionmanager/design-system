@@ -1,5 +1,11 @@
 # Decision log
 
+## 2026-12-14: Figma library synced to v0.16.0
+- **Variables (293):** the 12 `table/*` component tokens, aliased to the same semantic and spacing variables as `tokens/components.tokens.json` (16px between columns, 20px at the border, 12px rows, 8px compact rows).
+- **Table:** built from parts, as a table is in code: Header cell (Sort: not sortable, unsorted, ascending, descending × Align: left, right) and Cell (Type: text, number, code, title and sub × State: default, hover, sorted, muted), plus three example tables made of their instances (default with caption, compact and sortable, stacked for phones). First and last columns take `table/edge-padding-x`.
+- **Accordion** (State × Style: bordered, flush), a group example, and **Show more** (built like the Ghost button, chevron instead of the arrow) on the Components page; **In-page navigation** (In flow, Stuck) and its Link (Default, Hover, Current) on the Page shell page.
+- **Not in Figma:** the sliding underline, sticking, sideways scrolling and the scroll region are code-only behavior; descriptions say where shell.js adds them.
+
 ## 2026-12-14: v0.16.0 components from the USWDS gap analysis
 Alex compared the system with USWDS (47 components) and chose to build every component that isn't covered except the U.S.-government-only ones; native date, time, file and range inputs are styled rather than rebuilt as widgets. Each batch ships with its product swaps. v0.16.0: Table, In-page navigation, Accordion and Show more.
 - **Table** is based on Job Finder's (the most complete: sorting, sticky headers, phone stacking) and keeps its class names, so Job Finder only adds modifiers. Density and column spacing are component tokens that a product can tune per table (the catalog uses 8px columns). Cells sit at the top by default, for rows that wrap.
