@@ -54,6 +54,7 @@ Give the field a `maxlength` and `data-pm-count`, and `shell.js` (v0.17.0) shows
 ```
 
 - `data-pm-count` (or `="near"`) shows the count only from 80% used, so short entries look as before; `="typing"` shows it once the field holds text; `="always"` shows it all the time. Screen readers hear the count only from 80% used in every mode, so it doesn't interrupt typing.
+- A ring before the number fills as the field fills (`--pm-count-used`, 0–1, set by shell.js). It is decorative; the number carries the meaning.
 - The count goes in the `.pm-field__count` of the field's `.pm-field` (or any wrapper marked `data-pm-field`), or in any element with `data-pm-count-for="<field id>"`, or in a new span after the field.
 - Screen readers hear the count once the person pauses typing (after a second), not on every key, and when they reach the field (it is added to its `aria-describedby`). The visible count is hidden from them so it isn't read twice.
 - `maxlength` stops typing at the limit, so the count never goes past it.

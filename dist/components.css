@@ -602,9 +602,20 @@
   .pm-field__error { display: none; color: var(--pm-field-error); }
   .pm-field:has([aria-invalid="true"]) .pm-field__error, .pm-field__error[data-state="show"] { display: block; }
   /* character count beside the label; data-state="warning" near the limit, "error" past it */
-  .pm-field__count { font-size: var(--pm-type-caption-size); color: var(--pm-field-help); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .pm-field__count[data-state="warning"] { color: var(--pm-color-status-warning); }
-  .pm-field__count[data-state="error"] { color: var(--pm-field-error); }
+  /* A ring before the number fills as the field fills (--pm-count-used, 0–1, set by shell.js): a second cue next to the
+     number. Interactive color, warning color in the last 10%. Decorative: the number carries the meaning. */
+  .pm-field__count { display: inline-flex; align-items: center; gap: var(--pm-space-1); font-size: var(--pm-type-caption-size); color: var(--pm-field-help); font-variant-numeric: tabular-nums; white-space: nowrap; --pm-count-ring: var(--pm-color-accent-primary); }
+  .pm-field__count[hidden] { display: none; }
+  .pm-field__count::before {
+    content: ""; flex: none; width: 0.875rem; height: 0.875rem; border-radius: 50%;
+    background: conic-gradient(var(--pm-count-ring) calc(var(--pm-count-used, 0) * 360deg), var(--pm-color-border-strong) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  }
+  .pm-field__count[data-state="warning"] { color: var(--pm-color-status-warning); --pm-count-ring: var(--pm-color-status-warning); }
+  @media (prefers-reduced-motion: no-preference) { .pm-field__count::before { transition: --pm-count-used var(--pm-motion-state); } }
+  @media (forced-colors: active) { .pm-field__count::before { display: none; } }
+  .pm-field__count[data-state="error"] { color: var(--pm-field-error); --pm-count-ring: var(--pm-field-error); }
 
   .pm-input, .pm-textarea, .pm-select select {
     box-sizing: border-box;
@@ -1142,3 +1153,6 @@
   .pm-help__card strong { font-weight: var(--pm-font-weight-semibold); }
   @media (prefers-reduced-motion: reduce) { .pm-help__card, .pm-help__btn { transition: none; } }
 }
+
+/* Registered so the character count ring can animate between values (outside the layer: @property is global). */
+@property --pm-count-used { syntax: "<number>"; inherits: true; initial-value: 0; }
