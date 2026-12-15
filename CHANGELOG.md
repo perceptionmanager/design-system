@@ -2,6 +2,18 @@
 
 Breaking changes are marked **Breaking**. Products pin a tag; see `CONTRIBUTING.md`.
 
+## v0.18.0 (2026-12-14)
+
+Third batch from the USWDS gap analysis: six components, each in Storybook and documented, with the products moved onto them. Everything that moved looks as before (pixel-compared), with the exceptions listed at the end.
+
+- **Tabs (new):** `.pm-tabs` with a `.pm-tabs__list` of interactive pills (`role="tab"`) and `.pm-tabs__panel`s. shell.js adds the keyboard (arrows, Home, End, roving tabindex), keeps the URL hash in step with `data-pm-hash` (the first tab clears it; a link with a tab's hash opens it) and fires `pm:tabchange` with `{ tab, panel }`. Replaces the catering catalog's own tabs. `docs/tabs.md`.
+- **Summary box (new):** `dl.pm-summary` of `.pm-summary__row`s: key facts two per line with hairlines, one per line below 861px. Replaces the patient portal case study's "At a glance" grid. `docs/summary.md`.
+- **Validation (new):** `ul.pm-validation`: by default the rules still failing, each behind a warning bar; `--checklist` lists every rule with a ✓ or ! mark (`data-state="met|unmet"`). Replaces the Meal prototype's "Fix before approving" lists. `docs/validation.md`.
+- **Empty state (new):** `.pm-empty` (a quiet box with `__title`, text and `__actions`) and `.pm-empty--inline` (centered, no box). Replaces the UX Briefing's notices and Job Finder's empty activity log. `docs/empty-state.md`.
+- **Prose (new):** `.pm-prose` sets headings, paragraphs, plain lists, links, quotes and code as reading copy. Used for the UX Briefing's "context and next steps". `docs/prose.md`.
+- **Chart parts (new):** `.pm-chart-legend`, `.pm-chart-swatch` (`--s2`, `--ref`), status fills `.pm-chart-fill--good|watch|bad|off`, the bar list `.pm-chart-bars` and the tooltip `.pm-chart-tip`, with forced-colors patterns. Replaces the catering catalog's own; its line, column, stacked-bar and bullet charts stay local. `docs/charts.md`.
+- **Visible changes in products:** headings in the UX Briefing's notices and "context and next steps" take the type scale's heading line height (2px tighter each). Nothing else moves.
+
 ## v0.17.0 (2026-12-14)
 
 Second batch from the USWDS gap analysis: five components, each in Storybook and documented, with the products moved onto them.

@@ -49,3 +49,15 @@ Forced colors paints every background in the page color, so bars, segments and s
 - **Two layouts.** Each chart has a horizontal layout for laptop and a vertical one for phones (below 860px).
 - **Explain each block.** Each block or series has the contextual help component (`.pm-help`, see `docs/help.md`): an info icon that opens a plain-language card, from the icon only.
 - **Accessible name.** The chart wrapper has `role="img"` and an `aria-label` that states the data in words.
+
+## Chart parts (v0.18.0)
+
+HTML pieces for simple charts, from the portfolio's catering catalog. They use the chart tokens above, so the color-blind-safe and contrast options and forced colors apply. Every chart still needs a text alternative.
+
+- **Legend:** `.pm-chart-legend` (a list, or a div of spans) of items, each a swatch and a label; caption size, secondary. `--top` puts it above the chart.
+- **Swatch:** `.pm-chart-swatch` (series 1), `--s2` (series 2, with its pattern under the color-blind-safe option), `--ref` (dashed reference line).
+- **Status fills:** `.pm-chart-fill--good`, `--watch`, `--bad`, `--off` on any bar, segment or swatch. They win over a mark's series color. Color backs up a word; never let it carry the meaning alone.
+- **Bar list:** `.pm-chart-bars` with `__label` and `__track > __area > __bar` (`style="width: …%"`) `+ __val`. `__bar--s2` for series 2; `__group` holds two tracks for one label. Bars grow over 600ms (none under reduce motion). Below 641px each label sits above its bar.
+- **Tooltip:** one `.pm-chart-tip` per page (`role="tooltip"`), placed by the page at the pointer (`position: fixed`) and shown with `data-show`. Pointer only, so the same facts must be in the text alternative.
+- Line, column, stacked-bar and bullet charts stay in the catalog; promote them when a second product needs one.
+
