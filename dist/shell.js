@@ -1521,7 +1521,8 @@ window.pmShell = (function () {
   /* ---- character count ----
      A field with a maxlength and data-pm-count shows how many characters are left: "42 characters left", turning to the
      warning color in the last 10%. data-pm-count="near" (the default) shows it only from 80% used, so short entries
-     look as they did; data-pm-count="always" shows it all the time. The count goes in the .pm-field__count of the
+     look as they did; "typing" shows it once the field holds text; "always" shows it all the time. Screen readers hear it
+     only from 80% used, whatever the mode. The count goes in the .pm-field__count of the
      field's .pm-field (or [data-pm-field]) wrapper, or in the element named by data-pm-count-for="<field id>", or in a new span after the
      field. Screen readers hear the count when the person pauses typing (one second), not on every key, and on focus
      through aria-describedby. A page that sets the text from script dispatches a "pm:count" event on the field. */
@@ -1548,13 +1549,14 @@ window.pmShell = (function () {
       function words(left) { return left === 0 ? 'No characters left' : left === 1 ? '1 character left' : left + ' characters left'; }
       function paint(announce) {
         var used = f.value.length, left = Math.max(0, max - used);
-        var show = mode === 'always' || used >= max * 0.8;
+        var near = used >= max * 0.8;
+        var show = mode === 'always' || (mode === 'typing' && used > 0) || near;
         out.hidden = !show;
         out.textContent = words(left);
         if (left <= Math.ceil(max * 0.1)) out.setAttribute('data-state', 'warning'); else out.removeAttribute('data-state');
         clearTimeout(timer);
-        if (announce && show) timer = setTimeout(function () { sr.textContent = words(left); }, 1000);
-        else if (!show) sr.textContent = '';
+        if (announce && near) timer = setTimeout(function () { sr.textContent = words(left); }, 1000);
+        else if (!near) sr.textContent = '';
       }
       f.addEventListener('input', function () { paint(true); });
       // text set by a page's own script (a clear button, voice input) fires no input event: the page sends pm:count
