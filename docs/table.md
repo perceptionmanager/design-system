@@ -59,6 +59,17 @@ A sortable header holds a button, and the header carries `aria-sort`:
 | `.pm-table--pin-first` | The first column stays in place while the table scrolls sideways. |
 | `.pm-table--stack` | Below 861px each row becomes a block and each cell shows its `data-label` before its value. Give every cell a `data-label`; a cell without one (a title) runs full width. The header row is hidden visually but kept for screen readers. |
 
+## Tuning one table
+
+The component tokens are CSS custom properties, so a product can tune one table without new classes, for example a dense register inside a card:
+
+```css
+.cat-card .pm-table { --pm-table-cell-padding-x: var(--pm-space-2); }
+.cat-card .pm-table td { vertical-align: middle; }
+```
+
+Cells sit at the top by default, which suits rows with a line of text that wraps; center them when every cell is one line or a badge.
+
 ## Accessibility
 
 - `scope="col"` on column headers and `scope="row"` on row headers.

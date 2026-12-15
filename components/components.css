@@ -239,6 +239,7 @@
   .pm-table tbody tr:hover > td[data-sorted] { background: var(--pm-color-surface-tint-strong); }
   .pm-table th.pm-table__num .pm-table__sort { flex-direction: row-reverse; }
   /* density */
+  .pm-table--compact { line-height: var(--pm-font-line-height-snug); }
   .pm-table--compact td, .pm-table--compact tbody th { padding-block: var(--pm-table-compact-padding-y); vertical-align: middle; }
   /* sticky headers: they stop under the fixed site header */
   .pm-table--sticky thead th { position: sticky; top: var(--pm-layout-nav-height); z-index: var(--pm-z-raised); }

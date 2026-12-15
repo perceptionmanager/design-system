@@ -2,6 +2,15 @@
 
 Breaking changes are marked **Breaking**. Products pin a tag; see `CONTRIBUTING.md`.
 
+## v0.16.0 (2026-12-14)
+
+First batch from the USWDS gap analysis: three components that products had each built for themselves. Each is in Storybook and has a docs page.
+
+- **Table (new):** `.pm-table` in `.pm-table-wrap`, with caption, caps headers, row headers, number and code cells, a muted row, an empty row, sortable headers (`aria-sort`, 44px targets, a faint ↕ until sorted) and the sorted column tinted. Modifiers: `--compact`, `--sticky`, `--pin-first`, `--stack` (rows become blocks below 861px) and `.pm-table-wrap--flush` (inside a card). New component tokens `table.*`. While a table overflows its wrap, `shell.js` makes the wrap a focusable, named region so the arrow keys scroll it (WCAG 2.1.1). Replaces Job Finder's local table (same class names: add `--compact --sticky --stack`), the portfolio catalog's and Lab evals' tables. `docs/table.md`.
+- **In-page navigation (new):** `.pm-in-page-nav`, the portfolio's case study section bar moved into the shell: links built from headings (`pmShell.inPageNav()` or `data-pm-in-page-nav="main h2"`), the current section marked with `aria-current` and a sliding underline, smooth jumps that stop below every sticky bar, and its height added to `scroll-padding-top` as `--pm-in-page-nav-h`. `docs/in-page-nav.md`.
+- **Accordion and Show more (new):** `.pm-accordion` (native `<details>`, 44px header, chevron; `--flush` and `.pm-accordion-group`) and `.pm-show-more` (a Ghost button with open and closed labels). Replaces the portfolio's "more case studies" toggle and the Meal prototype's "What the AI read" panels. `docs/accordion.md`.
+- **Visible changes in products:** sortable table headers are 44px tall (Job Finder's were 52px with padding, the catalog's 32px), unsorted sortable columns show a faint ↕, and the catalog's sorted column is highlighted like Job Finder's. Lab evals' table takes the card and header band. Everything else looks as before.
+
 ## v0.15.1 (2026-12-14)
 
 Accessibility fixes from the design system audit (`DECISIONS.md`, 2026-12-14), a filter group component and a footer logo flip. No visual change to existing components and no markup change; products only need the new tag.

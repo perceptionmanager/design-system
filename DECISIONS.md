@@ -1,5 +1,12 @@
 # Decision log
 
+## 2026-12-14: v0.16.0 components from the USWDS gap analysis
+Alex compared the system with USWDS (47 components) and chose to build every component that isn't covered except the U.S.-government-only ones; native date, time, file and range inputs are styled rather than rebuilt as widgets. Each batch ships with its product swaps. v0.16.0: Table, In-page navigation, Accordion and Show more.
+- **Table** is based on Job Finder's (the most complete: sorting, sticky headers, phone stacking) and keeps its class names, so Job Finder only adds modifiers. Density and column spacing are component tokens that a product can tune per table (the catalog uses 8px columns). Cells sit at the top by default, for rows that wrap.
+- **The Meal prototype's meal table stays local:** it is an editing grid (a select, a list, actions and an approval checkbox in each row, with a panel under each), not a data table.
+- **In-page navigation** keeps the portfolio's look and behavior exactly (screenshots identical before and after); the portfolio keeps only what is its own: where the bar goes and the case study name in its previous/next bar.
+- **Scroll regions:** a table that scrolls sideways must be reachable by keyboard, so `shell.js` adds `tabindex="0"` and a name only while it overflows, instead of asking every product to.
+
 ## 2026-12-14: Figma library synced to v0.15.1
 Reason: the library stopped at about v0.10, so it had no chart colors, display options, switch, contextual help or filter group.
 - **Variables (281, up from 255):** 15 primitives (`neutral.300/350/750`, `coral.600/800`, `cyan.500/700/900`, `blue.300/400/700/800`, `vermillion.500/600`, `yellow.300`), 9 chart colors (`color/chart/*`, Dark and Light) and `filter/label-gap`, `filter/option-gap`. Existing values were checked against `dist/tokens.resolved.json`: no drift.
