@@ -1,5 +1,12 @@
 # Decision log
 
+## 2026-12-14: Figma library synced to v0.15.1
+Reason: the library stopped at about v0.10, so it had no chart colors, display options, switch, contextual help or filter group.
+- **Variables (281, up from 255):** 15 primitives (`neutral.300/350/750`, `coral.600/800`, `cyan.500/700/900`, `blue.300/400/700/800`, `vermillion.500/600`, `yellow.300`), 9 chart colors (`color/chart/*`, Dark and Light) and `filter/label-gap`, `filter/option-gap`. Existing values were checked against `dist/tokens.resolved.json`: no drift.
+- **Color modes:** Dark contrast, Light contrast, Dark charts and Light charts, each its theme plus the overrides in the matching `tokens/*.tokens.json` mode file. Figma modes don't combine, so contrast and charts together (both options on) can't be shown on one frame.
+- **New components:** Switch (Checked × State), Filter group, Help button and Help card, Display options toggle (Default, Active, Open), Display option, Display options panel, Phone menu settings (Expanded No/Yes), Icon/accessibility.
+- **Updated:** the Full and Compact headers have the Display options toggle before the theme switch; the Phone header keeps only the menu button; the Mobile menu ends with Phone menu settings. Descriptions note the menu dialog behaviour, keyboard zoom in the image modal and the footer logo flip (code-only motion).
+
 ## 2026-12-14: Filter group spacing
 A caps label sat 4px above the portfolio's filter pills and read as cramped (Alex's review). The space between a filter label and its pills is now a component token, `filter.label-gap` = `space.6` (24px), in a new `.pm-filter` component, so every product that labels a pill group gets the same gap.
 

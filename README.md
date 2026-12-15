@@ -92,7 +92,7 @@ Storybook is a devDependency. The token build and the `dist/` files stay zero-de
 
 ## Figma
 
-The Figma library mirrors these tokens: [perceptionmanager design system](https://www.figma.com/design/OjKldfSUdETPYRFhlJ2PkU). It has 255 variables (with the CSS variable name as each one's code syntax), 13 text styles, 6 shadow styles, a gradient paint style, and 28 components: the core components, the page shell (header, mobile menu, footer), form fields, feedback and modal. Each component links to its Storybook story. Primitives are hidden from pickers, so designers only see roles. The Color collection has Dark and Light modes, and type sizes switch between the Responsive collection's Desktop and Mobile modes.
+The Figma library mirrors these tokens: [perceptionmanager design system](https://www.figma.com/design/OjKldfSUdETPYRFhlJ2PkU). It has 281 variables (with the CSS variable name as each one's code syntax), 13 text styles, 6 shadow styles, a gradient paint style, and 37 components: the core components, the page shell (header with Display options, mobile menu with its settings, footer), form fields, switch, filter group, contextual help, feedback and modal. Each component links to its Storybook story. Primitives are hidden from pickers, so designers only see roles. The Color collection has Dark and Light modes plus the display-option modes (Dark contrast, Light contrast, Dark charts, Light charts), and type sizes switch between the Responsive collection's Desktop and Mobile modes.
 
 ## Contributing
 
