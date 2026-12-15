@@ -267,6 +267,73 @@
     .pm-table thead th:is([aria-sort="ascending"], [aria-sort="descending"], [data-sorted]) { box-shadow: none; text-decoration: underline 2px; text-underline-offset: 4px; }
   }
 
+  /* ---- Accordion ----
+     Native <details class="pm-accordion"> with a <summary>: a bordered panel whose 44px header shows or hides its content.
+     The browser gives the keyboard, the expanded state and find-in-page. Stack several in .pm-accordion-group to share
+     their borders. --flush drops the border for a disclosure inside a card. Show more: a <details class="pm-show-more">
+     whose summary is a Ghost button (.pm-btn .pm-btn--ghost .pm-show-more__btn) with a closed and an open label and a
+     chevron; the revealed content follows the button. docs/accordion.md. */
+  .pm-accordion {
+    border: 1px solid var(--pm-color-border-subtle);
+    border-radius: var(--pm-radius-md);
+    background: transparent;
+  }
+  .pm-accordion > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pm-space-3);
+    min-height: var(--pm-layout-target-min);
+    padding: var(--pm-space-2) var(--pm-space-4);
+    list-style: none;
+    font-size: var(--pm-type-small-size);
+    font-weight: var(--pm-font-weight-semibold);
+    color: var(--pm-color-text-primary);
+    cursor: pointer;
+    border-radius: inherit;
+  }
+  .pm-accordion > summary::-webkit-details-marker { display: none; }
+  .pm-accordion > summary::marker { content: ""; }
+  /* the chevron: drawn with two borders so it takes the text color, turns when open */
+  .pm-accordion > summary::after {
+    content: "";
+    flex: none;
+    width: .5rem; height: .5rem;
+    margin: 0 .2rem .25rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--pm-duration-fast) ease, margin var(--pm-duration-fast) ease;
+  }
+  .pm-accordion[open] > summary::after { transform: rotate(-135deg); margin-bottom: -.25rem; }
+  .pm-accordion > summary:hover { color: var(--pm-color-text-interactive-hover); }
+  .pm-accordion > summary:focus-visible { outline: var(--pm-focus-ring-width) solid var(--pm-color-focus-ring); outline-offset: calc(-1 * var(--pm-focus-ring-width)); }
+  .pm-accordion__body { padding: 0 var(--pm-space-4) var(--pm-space-4); font-size: var(--pm-type-small-size); line-height: var(--pm-font-line-height-normal); color: var(--pm-color-text-secondary); }
+  .pm-accordion__body > * { margin: 0; }
+  .pm-accordion__body > * + * { margin-top: var(--pm-space-2); }
+  .pm-accordion--flush { border: 0; border-radius: 0; }
+  .pm-accordion--flush > summary, .pm-accordion--flush > .pm-accordion__body { padding-inline: 0; }
+  .pm-accordion-group > .pm-accordion { border-radius: 0; }
+  .pm-accordion-group > .pm-accordion + .pm-accordion { border-top: 0; }
+  .pm-accordion-group > .pm-accordion:first-child { border-top-left-radius: var(--pm-radius-md); border-top-right-radius: var(--pm-radius-md); }
+  .pm-accordion-group > .pm-accordion:last-child { border-bottom-left-radius: var(--pm-radius-md); border-bottom-right-radius: var(--pm-radius-md); }
+  /* Show more */
+  .pm-show-more__btn { list-style: none; width: fit-content; gap: var(--pm-space-2); }
+  .pm-show-more__btn::-webkit-details-marker { display: none; }
+  .pm-show-more__btn::marker { content: ""; }
+  .pm-show-more__open { display: none; }
+  .pm-show-more[open] .pm-show-more__closed { display: none; }
+  .pm-show-more[open] .pm-show-more__open { display: inline; }
+  .pm-show-more__chevron { flex-shrink: 0; display: block; transition: transform var(--pm-duration-base) ease; }
+  .pm-show-more[open] .pm-show-more__chevron { transform: rotate(180deg); }
+  @media (max-width: 860px) { .pm-show-more__btn { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) {
+    .pm-accordion > summary::after, .pm-show-more__chevron { transition: none; }
+  }
+  @media (forced-colors: active) {
+    .pm-accordion { border-color: CanvasText; }
+  }
+
   /* ---- Filter group ----
      A caps label above a row of interactive pills. Give the group role="group" and a name: aria-labelledby the label
      when the label names the choice, otherwise an aria-label. The gap between label and pills is a token, so every
