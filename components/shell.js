@@ -1374,6 +1374,150 @@ window.pmShell = (function () {
   }
 
   var started = false;
+  /* ---- in-page navigation ----
+     pmShell.inPageNav({ headings, before, label, onStuck }) builds a .pm-in-page-nav from the given headings and puts it
+     before the node `before` (or fills `nav`, an empty <nav class="pm-in-page-nav"> already on the page). Each link takes
+     the heading's data-nav as a short label (the full text stays in its title) and the heading's id, or one made from
+     its text. While the page scrolls, the current section's link gets aria-current and the underline slides to it, and
+     the row scrolls to keep it in view. A click glides to the section (shorter and capped under reduce motion or Calm
+     motion; a wheel, touch or key stops it), stops it below the header and every sticky bar (the scroll-padding-top
+     shell.css sets on <html>, plus the heading's own scroll-margin-top), then moves focus to the heading and updates the
+     address. onStuck(true|false) is called when the bar sticks or comes loose. Markup alone also works:
+     <nav class="pm-in-page-nav" data-pm-in-page-nav="main h2"></nav> builds from every matching heading after the nav
+     (data-nav-skip on a heading leaves it out). Needs two or more headings. */
+  function inPageNav(opts) {
+    opts = opts || {};
+    var heads = Array.prototype.slice.call(opts.headings || []).filter(function (h) { return !h.hasAttribute('data-nav-skip'); });
+    if (heads.length < 2) return null;
+    var root = document.documentElement;
+    var nav = opts.nav || document.createElement('nav');
+    nav.classList.add('pm-in-page-nav');
+    if (!nav.hasAttribute('aria-label')) nav.setAttribute('aria-label', opts.label || 'On this page');
+    var list = document.createElement('ul');
+    list.className = 'pm-in-page-nav__list' + (opts.listClass ? ' ' + opts.listClass : '');
+    var used = {};
+    var items = heads.map(function (h) {
+      var full = h.textContent.replace(/\s+/g, ' ').trim();
+      var text = h.getAttribute('data-nav') || full;
+      var id = h.id || ('sec-' + full.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''));
+      while (used[id] || (document.getElementById(id) && document.getElementById(id) !== h)) id += '-2';
+      used[id] = true;
+      h.id = id;
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#' + id;
+      a.textContent = text;
+      if (text !== full) a.title = full;
+      li.appendChild(a);
+      list.appendChild(li);
+      return { h: h, a: a };
+    });
+    var ind = document.createElement('span');
+    ind.className = 'pm-in-page-nav__ind';
+    ind.setAttribute('aria-hidden', 'true');
+    list.appendChild(ind);
+    nav.textContent = '';
+    nav.appendChild(list);
+    if (!opts.nav && opts.before && opts.before.parentNode) opts.before.parentNode.insertBefore(nav, opts.before);
+
+    var current = -1, ticking = false, line = 0, stuck = null, lock = -1, rafId = 0;
+    function stopOffset(el) {
+      return (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+    }
+    function measure() {
+      // only a bar that sticks covers the page: under Larger text it scrolls away, so it adds nothing to the stops
+      root.style.setProperty('--pm-in-page-nav-h', (getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0) + 'px');
+      line = stopOffset(items[0].h) + 8;
+    }
+    function moveInd() {
+      if (current < 0) { ind.style.opacity = '0'; return; }
+      var a = items[current].a;
+      ind.style.opacity = '1';
+      ind.style.width = a.offsetWidth + 'px';
+      ind.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+    }
+    function update() {
+      ticking = false;
+      var stickTop = parseFloat(getComputedStyle(nav).top) || 0;
+      var isStuck = getComputedStyle(nav).position === 'sticky' && nav.getBoundingClientRect().top <= stickTop + 1;
+      if (isStuck !== stuck) {
+        stuck = isStuck;
+        nav.classList.toggle('is-stuck', isStuck);
+        if (typeof opts.onStuck === 'function') opts.onStuck(isStuck);
+      }
+      var idx = -1;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].h.getBoundingClientRect().top <= line) idx = i; else break;
+      }
+      if (lock >= 0) idx = lock;   // during a link-started scroll the underline heads straight for the target
+      if (idx === current) return;
+      if (current >= 0) items[current].a.removeAttribute('aria-current');
+      current = idx;
+      moveInd();
+      if (idx < 0) return;
+      var a = items[idx].a;
+      a.setAttribute('aria-current', 'location');
+      var left = a.offsetLeft, right = left + a.offsetWidth, to = null;
+      if (left < list.scrollLeft + 16) to = left - 16;
+      else if (right > list.scrollLeft + list.clientWidth - 16) to = right - list.clientWidth + 16;
+      if (to !== null) list.scrollTo({ left: Math.max(0, to), behavior: calm() ? 'auto' : 'smooth' });
+    }
+    function glideTo(dest, idx, done) {
+      cancelAnimationFrame(rafId);
+      var start = window.scrollY, dist = dest - start;
+      lock = idx;
+      update();
+      function finish() { lock = -1; ticking = false; update(); if (done) done(); }
+      if (Math.abs(dist) < 2) { window.scrollTo(0, dest); finish(); return; }
+      var still = calm();
+      var dur = still ? Math.min(380, 220 + Math.abs(dist) * 0.03) : Math.min(900, 450 + Math.abs(dist) * 0.1), t0 = null;
+      function off() { window.removeEventListener('wheel', cancel); window.removeEventListener('touchstart', cancel); window.removeEventListener('keydown', cancel); }
+      function cancel() { cancelAnimationFrame(rafId); lock = -1; off(); }
+      window.addEventListener('wheel', cancel, { passive: true });
+      window.addEventListener('touchstart', cancel, { passive: true });
+      window.addEventListener('keydown', cancel);
+      function step(t) {
+        if (t0 === null) t0 = t;
+        var p = Math.min(1, (t - t0) / dur);
+        var e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // ease in-out cubic
+        window.scrollTo(0, start + dist * e);
+        if (p < 1) rafId = requestAnimationFrame(step); else { off(); finish(); }
+      }
+      rafId = requestAnimationFrame(step);
+    }
+    list.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a') : null;
+      if (!a) return;
+      var target = document.getElementById(a.getAttribute('href').slice(1));
+      if (!target) return;
+      e.preventDefault();
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      var dest = Math.max(0, Math.min(target.getBoundingClientRect().top + window.scrollY - stopOffset(target),
+        root.scrollHeight - window.innerHeight));
+      glideTo(dest, items.map(function (it) { return it.h; }).indexOf(target), function () {
+        target.focus({ preventScroll: true });
+        if (window.history && history.replaceState) history.replaceState(null, '', '#' + target.id);
+      });
+    });
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', function () { measure(); update(); moveInd(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); update(); moveInd(); });
+    document.addEventListener('pm:a11y', function () { measure(); update(); moveInd(); });
+    measure();
+    update();
+    return { nav: nav, update: function () { measure(); update(); moveInd(); } };
+  }
+  function initInPageNav() {
+    document.querySelectorAll('nav.pm-in-page-nav[data-pm-in-page-nav]:not([data-pm-built])').forEach(function (nav) {
+      nav.setAttribute('data-pm-built', '');
+      var sel = nav.getAttribute('data-pm-in-page-nav') || 'main h2';
+      var heads = Array.prototype.filter.call(document.querySelectorAll(sel), function (h) {
+        return nav.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING;
+      });
+      if (!inPageNav({ nav: nav, headings: heads })) nav.hidden = true;
+    });
+  }
+
   /* ---- tables that scroll sideways ----
      A .pm-table-wrap that is wider than its table needs no help. One whose table overflows (a phone, a wide table) can
      only be scrolled by a mouse or a finger, so while it overflows it becomes a focusable, named region: keyboard users
@@ -1434,6 +1578,7 @@ window.pmShell = (function () {
     initImageZoom();
     initHelp();
     initTables();
+    initInPageNav();
     // the shared stat bar's figures pop in when it scrolls into view; a page that fills them later marks the bar
     // data-num-pop="manual" and calls pmShell.numPop(bar, '.pm-stat__value') once the numbers are in
     document.querySelectorAll('.pm-page .pm-stat-bar:not([data-num-pop="manual"])').forEach(function (bar) { numPop(bar, '.pm-stat__value'); });
@@ -1444,5 +1589,5 @@ window.pmShell = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  return { init: init, calm: calm, rand: rand, mixColor: mixColor, numPop: numPop, colorSlots: colorSlots, openImage: openImage, buildTitle: buildTitle };
+  return { init: init, calm: calm, rand: rand, mixColor: mixColor, numPop: numPop, colorSlots: colorSlots, openImage: openImage, buildTitle: buildTitle, inPageNav: inPageNav, initInPageNav: initInPageNav };
 })();
