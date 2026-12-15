@@ -2,6 +2,17 @@
 
 Breaking changes are marked **Breaking**. Products pin a tag; see `CONTRIBUTING.md`.
 
+## v0.17.0 (2026-12-14)
+
+Second batch from the USWDS gap analysis: five components, each in Storybook and documented, with the products moved onto them.
+
+- **Drawer (new):** `dialog.pm-drawer` (and `--wide`), a modal panel that slides in from the right, moved from Job Finder's activity log. Open it with any `[data-pm-drawer-open="<id>"]` button; a click on the backdrop or on `.pm-modal__close` closes it and focus returns to the opener. Forced-colors border. `docs/drawer.md`.
+- **Search (new):** `.pm-search` around a `type="search"` input adds a magnifier inside the field and a 44px "Clear search" button while it holds text. Clearing fires `input`, so a page's filter runs as if the text had been deleted, and returns focus to the field. The field reserves room for the button only while it shows. `docs/search.md`.
+- **Pagination (new):** `.pm-pagination` with `__prev` and `__next` (Ghost buttons with arrows, `rel="prev"`/`"next"`) and an optional `__middle` link; `__long` text hides below 861px. Replaces the portfolio's previous and next bars. `docs/pagination.md`.
+- **Step indicator (new):** `.pm-step-indicator`, numbered steps with a name and an optional sub line, the current one marked `aria-current="step"` and finished ones `data-done="true"` (add visually hidden ", done" text). Stacks below 641px. Replaces the Meal prototype's progress bar. `docs/step-indicator.md`.
+- **Character count (new):** a field with `maxlength` and `data-pm-count` shows "N characters left" under the field on the right, once it holds text (`typing`, the default; also `near`, from 80% used, and `always`), with a ring before the number that fills as the field fills. Both are neutral like help text and turn coral (the accent text color) in the last 10%; the ring is hidden in forced colors. The row opens and the count fades in, so content below glides instead of jumping. New `.pm-field__foot` puts help or error text on the left and the count on the right. Screen readers hear the count from 80% used, after a one-second pause in typing. Fields added later are picked up; a page that sets the text from script dispatches `pm:count` on the field. `docs/forms.md`.
+- **Visible changes in products:** search fields in Job Finder and the portfolio catalog show the magnifier and the clear button (Job Finder's placeholder is now "Title, company or location" so it fits on phones); the portfolio's Ask field shows a count as soon as you type, and so do the Meal prototype's description and reason fields (under the field, on the right), which now use the system's `.pm-textarea`, `.pm-input` and `.pm-select` instead of local styles (system background, border and focus ring). Kiro's own count moves from the label row to the foot, beside its help text. Pagination and the step indicator look as before.
+
 ## v0.16.0 (2026-12-14)
 
 First batch from the USWDS gap analysis: three components that products had each built for themselves. Each is in Storybook and has a docs page.

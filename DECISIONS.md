@@ -1,5 +1,18 @@
 # Decision log
 
+## 2026-12-14: v0.17.0 components from the USWDS gap analysis
+Search, Pagination, Step indicator, Character count and Drawer, each taken from the product that already had one where possible.
+- **Drawer** is Job Finder's activity log panel, moved without change; the log inside it stays local (only Job Finder has one).
+- **Pagination** is the portfolio's previous and next bar, so case studies and Lab pages look the same. Numbered pages are left out: no product pages through results.
+- **Character count shows near the limit by default**, so short entries look as before and the count appears only when it helps. It is announced after a pause, not on every key, to avoid a screen reader talking over typing. Pages that set text from script (a clear button, voice input) send `pm:count` instead of a fake `input` event, which products use for their own logic (the portfolio's Ask logs whether a question was typed or picked).
+- **The search field reserves space for its clear button only while the button shows**, so a placeholder can use the whole empty field.
+
+## 2026-12-14: Figma library synced to v0.16.0
+- **Variables (293):** the 12 `table/*` component tokens, aliased to the same semantic and spacing variables as `tokens/components.tokens.json` (16px between columns, 20px at the border, 12px rows, 8px compact rows).
+- **Table:** built from parts, as a table is in code: Header cell (Sort: not sortable, unsorted, ascending, descending × Align: left, right) and Cell (Type: text, number, code, title and sub × State: default, hover, sorted, muted), plus three example tables made of their instances (default with caption, compact and sortable, stacked for phones). First and last columns take `table/edge-padding-x`.
+- **Accordion** (State × Style: bordered, flush), a group example, and **Show more** (built like the Ghost button, chevron instead of the arrow) on the Components page; **In-page navigation** (In flow, Stuck) and its Link (Default, Hover, Current) on the Page shell page.
+- **Not in Figma:** the sliding underline, sticking, sideways scrolling and the scroll region are code-only behavior; descriptions say where shell.js adds them.
+
 ## 2026-12-14: v0.16.0 components from the USWDS gap analysis
 Alex compared the system with USWDS (47 components) and chose to build every component that isn't covered except the U.S.-government-only ones; native date, time, file and range inputs are styled rather than rebuilt as widgets. Each batch ships with its product swaps. v0.16.0: Table, In-page navigation, Accordion and Show more.
 - **Table** is based on Job Finder's (the most complete: sorting, sticky headers, phone stacking) and keeps its class names, so Job Finder only adds modifiers. Density and column spacing are component tokens that a product can tune per table (the catalog uses 8px columns). Cells sit at the top by default, for rows that wrap.

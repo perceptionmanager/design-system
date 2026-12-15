@@ -433,6 +433,51 @@
     .pm-step { --_num: var(--pm-space-10); gap: var(--pm-space-4); padding-bottom: var(--pm-space-8); }
   }
 
+  /* ---- Step indicator (v0.17.0) ----
+     Where a person is in a short multi-step flow: <ol class="pm-step-indicator" aria-label="…"> of
+     <li><button class="pm-step-indicator__item">…</button></li> (or a <span> when steps can't be clicked). Each item: a
+     .pm-step-indicator__num, a .pm-step-indicator__name and an optional .pm-step-indicator__sub (who does it). The current
+     step has aria-current="step"; a finished one data-done="true" plus a visually hidden ", done" after its name; a step
+     that can't be reached yet is disabled. Side by side, stacked below 641px. Moved from the Meal prototype.
+     docs/step-indicator.md. */
+  .pm-step-indicator { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--pm-space-2); margin: 0; padding: 0; list-style: none; }
+  .pm-step-indicator > li { display: flex; }
+  .pm-step-indicator__item {
+    width: 100%;
+    min-height: var(--pm-layout-target-min);
+    display: flex; align-items: center; gap: var(--pm-space-3);
+    padding: var(--pm-space-3) var(--pm-space-4);
+    text-align: left;
+    background: var(--pm-color-surface-tint);
+    color: var(--pm-color-text-secondary);
+    border: 1px solid var(--pm-color-border-subtle);
+    border-radius: var(--pm-radius-md);
+    font: inherit;
+    transition: border-color var(--pm-motion-hover), background-color var(--pm-motion-hover);
+  }
+  button.pm-step-indicator__item { cursor: pointer; }
+  button.pm-step-indicator__item:hover:not(:disabled) { border-color: var(--pm-color-border-interactive-hover); }
+  .pm-step-indicator__item:focus-visible { outline: var(--pm-focus-ring-width) solid var(--pm-color-focus-ring); outline-offset: var(--pm-focus-ring-offset); }
+  .pm-step-indicator__item:disabled { opacity: .55; cursor: not-allowed; }
+  .pm-step-indicator__item[aria-current="step"] { border-color: var(--pm-color-border-accent); background: var(--pm-color-accent-primary-subtle); color: var(--pm-color-text-primary); }
+  .pm-step-indicator__num {
+    flex: none;
+    width: var(--pm-space-8); height: var(--pm-space-8);
+    display: grid; place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--pm-color-border-strong);
+    font-family: var(--pm-font-family-display);
+    font-size: var(--pm-type-small-size);
+  }
+  .pm-step-indicator__item[data-done="true"] .pm-step-indicator__num { background: var(--pm-color-accent-primary); border-color: transparent; color: var(--pm-color-text-on-accent); }
+  .pm-step-indicator__name { display: block; font-weight: var(--pm-font-weight-semibold); font-size: var(--pm-type-small-size); }
+  .pm-step-indicator__sub { display: block; font-size: var(--pm-type-caption-size); color: var(--pm-color-text-tertiary); }
+  @media (max-width: 640px) { .pm-step-indicator { grid-auto-flow: row; } }
+  @media (forced-colors: active) {
+    .pm-step-indicator__item[aria-current="step"] { border: 2px solid Highlight; }
+    .pm-step-indicator__item[data-done="true"] .pm-step-indicator__num { forced-color-adjust: none; background: CanvasText; color: Canvas; }
+  }
+
   /* ---- Check item ---- */
   .pm-check-row { display: flex; gap: var(--pm-space-4); align-items: center; padding: var(--pm-space-5) 0; border-bottom: 1px solid var(--pm-color-border-subtle); }
   .pm-check-row:last-child { border-bottom: none; }
@@ -521,6 +566,22 @@
   }
   .pm-skip-link:focus, .pm-skip-link[data-state="focus"] { top: var(--pm-space-4); }
 
+  /* ---- Pagination (v0.17.0) ----
+     Previous and next links between items of a series (case studies, Lab tools). A row with a Tertiary button link at each
+     end: .pm-pagination > a.pm-btn.pm-btn--tertiary.pm-pagination__prev[rel=prev] and …__next[rel=next], each label
+     "← Previous<span class="pm-pagination__long"> case study</span>". Below 861px the long part is hidden from sight but
+     still read out, and the links lose their side padding so both fit on one line. Anything placed between the two
+     links (a .pm-pagination__middle) takes the room left. Put it in a <nav aria-label="…">. Moved from the portfolio's
+     case study bar. docs/pagination.md. */
+  .pm-pagination { display: flex; justify-content: space-between; align-items: center; gap: var(--pm-space-4); }
+  .pm-pagination > .pm-btn { flex: none; }
+  .pm-pagination__middle { flex: 1 1 auto; min-width: 0; }
+  .pm-pagination__next { margin-left: auto; }
+  @media (max-width: 860px) {
+    .pm-pagination > .pm-btn.pm-btn--tertiary { padding-inline: 0; white-space: nowrap; }
+    .pm-pagination__long { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  }
+
   /* ---- Form field ----
      .pm-field stacks a label, one control, and optional helper and error text. Tie the text to the control with
      aria-describedby; mark a failed control aria-invalid="true" and its .pm-field__error appears.
@@ -541,8 +602,30 @@
   .pm-field__error { display: none; color: var(--pm-field-error); }
   .pm-field:has([aria-invalid="true"]) .pm-field__error, .pm-field__error[data-state="show"] { display: block; }
   /* character count beside the label; data-state="warning" near the limit, "error" past it */
-  .pm-field__count { font-size: var(--pm-type-caption-size); color: var(--pm-field-help); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .pm-field__count[data-state="warning"] { color: var(--pm-color-status-warning); }
+  /* A ring before the number fills as the field fills (--pm-count-used, 0–1, set by shell.js): a second cue next to the
+     number. Same neutral color as the text; both turn coral (text accent) in the last 10%. Decorative: the number carries the meaning. */
+  .pm-field__count { display: inline-flex; align-items: center; gap: var(--pm-space-1); font-size: var(--pm-type-caption-size); line-height: var(--pm-font-line-height-normal); color: var(--pm-field-help); font-variant-numeric: tabular-nums; white-space: nowrap; --pm-count-ring: currentColor; }
+  .pm-field__count[hidden] { display: none; }
+  .pm-field__count::before {
+    content: ""; flex: none; width: 0.875rem; height: 0.875rem; border-radius: 50%;
+    background: conic-gradient(var(--pm-count-ring) calc(var(--pm-count-used, 0) * 360deg), var(--pm-color-border-subtle) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  }
+  .pm-field__count[data-state="warning"] { color: var(--pm-color-text-accent); }
+  @media (prefers-reduced-motion: no-preference) { .pm-field__count::before { transition: --pm-count-used var(--pm-motion-state); } }
+  @media (forced-colors: active) { .pm-field__count::before { display: none; } }
+  /* Foot: the row under the control. Help or error text on the left, the character count on the right. When it holds
+     only a count, the row is closed (no height, no gap) until the count shows, then opens, so what follows glides down. */
+  .pm-field__foot { display: flex; align-items: baseline; gap: var(--pm-space-3); --pm-count-row: calc(var(--pm-type-caption-size) * var(--pm-font-line-height-normal)); }
+  .pm-field__foot > .pm-field__help, .pm-field__foot > .pm-field__error { flex: 1 1 auto; min-width: 0; }
+  .pm-field__foot > .pm-field__count { margin-left: auto; }
+  .pm-field__foot:not(:has(> .pm-field__help, > .pm-field__error)) { height: var(--pm-count-row); }
+  .pm-field__foot:not(:has(> .pm-field__help, > .pm-field__error)):has(> .pm-field__count[hidden]) { height: 0; margin-top: calc(-1 * var(--pm-field-gap)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .pm-field__foot { transition: height var(--pm-motion-state), margin-top var(--pm-motion-state); }
+    .pm-field__count:not([hidden]) { animation: pm-count-in var(--pm-motion-state) both; }
+  }
   .pm-field__count[data-state="error"] { color: var(--pm-field-error); }
 
   .pm-input, .pm-textarea, .pm-select select {
@@ -647,6 +730,50 @@
   .pm-checkbox[aria-invalid="true"], .pm-radio[aria-invalid="true"] { border-color: var(--pm-field-border-invalid); }
   @media (prefers-reduced-motion: no-preference) {
     .pm-checkbox::before, .pm-radio::before { transition: transform var(--pm-duration-fast) var(--pm-easing-emphasized); }
+  }
+
+  /* ---- Search (v0.17.0) ----
+     A search field: <div class="pm-search"><input class="pm-input" type="search" …></div>. A magnifier sits inside the
+     start of the field, and shell.js adds a "Clear search" button at its end while the field holds text, the same in every
+     browser (the browser's own clear button is hidden). Clearing empties the field, fires "input" so a filter updates,
+     and puts focus back in the field. Label it as any field (a visible .pm-field__label, or a visually hidden one).
+     docs/search.md. */
+  .pm-search { position: relative; display: block; }
+  .pm-search::before {
+    content: "";
+    position: absolute; left: var(--pm-field-padding-x); top: 50%;
+    width: 1.125rem; height: 1.125rem;
+    transform: translateY(-50%);
+    background: var(--pm-field-help);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    pointer-events: none;
+  }
+  .pm-search > .pm-input { padding-left: calc(var(--pm-field-padding-x) + 1.125rem + var(--pm-space-2)); }
+  /* room for the clear button only while it shows, so a placeholder keeps the full width of an empty field */
+  .pm-search:has(> .pm-search__clear:not([hidden])) > .pm-input { padding-right: calc(var(--pm-layout-target-min) + var(--pm-space-1)); }
+  .pm-search > .pm-input::-webkit-search-cancel-button, .pm-search > .pm-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+  .pm-search__clear {
+    position: absolute; right: 0; top: 50%;
+    display: flex; align-items: center; justify-content: center;
+    width: var(--pm-layout-target-min); height: var(--pm-layout-target-min);
+    transform: translateY(-50%);
+    margin: 0; padding: 0;
+    border: 0; border-radius: var(--pm-field-radius);
+    background: none;
+    color: var(--pm-field-help);
+    cursor: pointer;
+  }
+  .pm-search__clear::before {
+    content: ""; width: 1rem; height: 1rem; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .pm-search__clear:hover { color: var(--pm-color-text-primary); }
+  .pm-search__clear:focus-visible { outline: var(--pm-focus-ring-width) solid var(--pm-color-focus-ring); outline-offset: calc(-1 * var(--pm-focus-ring-width) - 2px); }
+  .pm-search__clear[hidden] { display: none; }
+  @media (forced-colors: active) {
+    .pm-search::before, .pm-search__clear::before { forced-color-adjust: none; background: CanvasText; }
   }
 
   /* ---- Switch ----
@@ -930,6 +1057,53 @@
     .pm-modal__close, .pm-modal__panel { border-color: CanvasText; }
   }
 
+  /* ---- Drawer (v0.17.0) ----
+     A panel that slides in from the right over a dimmed page: <dialog class="pm-drawer"> opened with showModal(), so the
+     focus trap, Escape and the inert page come from the browser. Inside: .pm-drawer__inner > .pm-drawer__head (title,
+     lede, a .pm-modal__close button) and .pm-drawer__body, which scrolls on its own. shell.js closes it from its close
+     button and from a click on the dimmed page. --wide for 48rem. Moved from Job Finder (activity log). docs/drawer.md. */
+  dialog.pm-drawer {
+    box-sizing: border-box;
+    position: fixed; inset: 0 0 0 auto;
+    margin: 0;
+    width: min(40rem, 100vw); height: 100dvh;
+    max-width: none; max-height: none;
+    padding: 0;
+    border: 0; border-left: 1px solid var(--pm-color-border-subtle);
+    background: var(--pm-color-surface-card);
+    color: var(--pm-color-text-primary);
+    font-family: var(--pm-font-family-sans);
+    box-shadow: var(--pm-shadow-elevation-3);
+    overflow: hidden;
+  }
+  dialog.pm-drawer.pm-drawer--wide { width: min(48rem, 100vw); }
+  dialog.pm-drawer::backdrop { background: var(--pm-color-surface-scrim); }
+  :root:has(dialog.pm-drawer[open]) { overflow: hidden; }
+  .pm-drawer__inner { display: flex; flex-direction: column; height: 100%; }
+  .pm-drawer__head {
+    position: relative;
+    padding: var(--pm-space-6) calc(var(--pm-layout-target-min) + var(--pm-space-8)) var(--pm-space-4) var(--pm-space-6);
+    border-bottom: 1px solid var(--pm-color-border-subtle);
+  }
+  .pm-drawer__head .pm-modal__close { top: var(--pm-space-5); right: var(--pm-space-5); }
+  .pm-drawer__title { margin: 0 0 var(--pm-space-1); font-family: var(--pm-type-heading-sm-family); font-size: var(--pm-type-heading-sm-size); font-weight: var(--pm-type-heading-sm-weight); line-height: var(--pm-type-heading-sm-line-height); }
+  .pm-drawer__lede { margin: 0; font-size: var(--pm-type-small-size); color: var(--pm-color-text-secondary); }
+  .pm-drawer__body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: var(--pm-space-4) var(--pm-space-6) var(--pm-space-10); }
+  @media (max-width: 860px) {
+    .pm-drawer__head { padding: var(--pm-space-5) calc(var(--pm-layout-target-min) + var(--pm-space-6)) var(--pm-space-3) var(--pm-space-4); }
+    .pm-drawer__head .pm-modal__close { top: var(--pm-space-4); right: var(--pm-space-4); }
+    .pm-drawer__body { padding: var(--pm-space-3) var(--pm-space-4) var(--pm-space-8); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.pm-drawer, dialog.pm-drawer::backdrop { transition: transform var(--pm-duration-base) var(--pm-easing-emphasized), opacity var(--pm-duration-base) ease, overlay var(--pm-duration-base) allow-discrete, display var(--pm-duration-base) allow-discrete; }
+    dialog.pm-drawer { transform: translateX(100%); }
+    dialog.pm-drawer::backdrop { opacity: 0; }
+    dialog.pm-drawer[open] { transform: none; }
+    dialog.pm-drawer[open]::backdrop { opacity: 1; }
+    @starting-style { dialog.pm-drawer[open] { transform: translateX(100%); } dialog.pm-drawer[open]::backdrop { opacity: 0; } }
+  }
+  @media (forced-colors: active) { dialog.pm-drawer { border-left-color: CanvasText; } }
+
   /* ---- Contextual help ---- */
   /* An info icon that opens a short plain-language card. Markup (docs/help.md):
        <span class="pm-help">
@@ -990,3 +1164,8 @@
   .pm-help__card strong { font-weight: var(--pm-font-weight-semibold); }
   @media (prefers-reduced-motion: reduce) { .pm-help__card, .pm-help__btn { transition: none; } }
 }
+
+@keyframes pm-count-in { from { opacity: 0; transform: translateY(calc(-1 * var(--pm-space-1))); } }
+
+/* Registered so the character count ring can animate between values (outside the layer: @property is global). */
+@property --pm-count-used { syntax: "<number>"; inherits: true; initial-value: 0; }

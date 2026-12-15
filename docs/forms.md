@@ -44,7 +44,32 @@ Group checkboxes and radios in a fieldset, so the question is read with each opt
 
 ## Character count
 
-Put the label and a `.pm-field__count` in a `.pm-field__head`. Set `data-state="warning"` near the limit and `data-state="error"` past it, together with `aria-invalid="true"` on the text area. Announce the count politely (`aria-live="polite"` on a visually hidden copy) only when it changes state, not on every keystroke.
+Give the field a `maxlength` and `data-pm-count`, and `shell.js` (v0.17.0) shows how many characters are left under the field, on the right: "42 characters left", with a small ring before it that fills as the field fills. Both are neutral like help text and turn coral (the accent text color) in the last 10%.
+
+```html
+<div class="pm-field">
+  <label class="pm-field__label" for="desc">Description</label>
+  <textarea class="pm-textarea" id="desc" maxlength="400" data-pm-count></textarea>
+</div>
+```
+
+With help or error text, put it in a `.pm-field__foot` after the control; the count joins that row on the right:
+
+```html
+<div class="pm-field">
+  <label class="pm-field__label" for="sum">Summary</label>
+  <input class="pm-input" id="sum" maxlength="120" data-pm-count aria-describedby="sumHelp">
+  <div class="pm-field__foot"><p class="pm-field__help" id="sumHelp">One line, shown on the menu card.</p></div>
+</div>
+```
+
+- **When it shows:** `data-pm-count` (or `="typing"`) shows it once the field holds text and hides it when the field is emptied; `="near"` only from 80% used; `="always"` all the time.
+- **No jumps:** when the foot holds only the count, the row is closed until the count appears, then opens over 300ms while the count fades in, so content below glides down. Under reduce motion and Calm motion it appears at once.
+- **Where it goes:** the element named by `data-pm-count-for="<field id>"` (for custom layouts, such as a count placed by hand), else the wrapper's `.pm-field__count`, else a new one in the wrapper's `.pm-field__foot`, else a new `.pm-field__foot` right after the field. The wrapper is `.pm-field` or any element marked `data-pm-field`.
+- **Screen readers** hear the count only from 80% used, once the person pauses typing (after a second), not on every key, and when they reach the field (it is added to its `aria-describedby`). The visible count is hidden from them so it isn't read twice.
+- **The ring** reads `--pm-count-used` (0–1), which shell.js sets. A page that draws its own count (for a soft limit without `maxlength`) sets it on the `.pm-field__count` itself. It is decorative and hidden in forced colors; the number carries the meaning.
+- `maxlength` stops typing at the limit, so the count never goes past it.
+- If your script changes the text (a clear button, voice input, a suggestion), dispatch `new Event('pm:count')` on the field so the count follows.
 
 ## Sizes and behavior
 

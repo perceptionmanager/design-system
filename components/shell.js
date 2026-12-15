@@ -1518,6 +1518,116 @@ window.pmShell = (function () {
     });
   }
 
+  /* ---- character count ----
+     A field with a maxlength and data-pm-count shows how many characters are left, "42 characters left", under the
+     field on the right, with a ring that fills as the field fills (--pm-count-used, 0–1). It turns coral in the last 10%.
+     data-pm-count="typing" (the default) shows it once the field holds text; "near" only from 80% used; "always" all the
+     time. Screen readers hear it only from 80% used, after a one-second pause in typing, and on focus through
+     aria-describedby. The count goes in the element named by data-pm-count-for="<field id>", or the .pm-field__count of
+     the field's .pm-field (or [data-pm-field]) wrapper, or a new one in the wrapper's .pm-field__foot, or in a new
+     .pm-field__foot right after the field. A page that sets the text from script dispatches "pm:count" on the field. */
+  function initCharCount() {
+    var n = 0;
+    function wire(f) {
+      if (f.__pmCount) return;
+      var max = parseInt(f.getAttribute('maxlength'), 10);
+      if (!(max > 0)) return;
+      f.__pmCount = true;
+      var mode = f.getAttribute('data-pm-count') || 'typing';
+      var box = f.closest('.pm-field, [data-pm-field]');
+      var out = (f.id && document.querySelector('[data-pm-count-for="' + f.id + '"]')) || (box && box.querySelector('.pm-field__count'));
+      if (!out) {
+        out = document.createElement('span');
+        out.className = 'pm-field__count';
+        out.hidden = true;
+        var foot = box && box.querySelector('.pm-field__foot');
+        if (!foot) { foot = document.createElement('div'); foot.className = 'pm-field__foot'; f.insertAdjacentElement('afterend', foot); }
+        foot.appendChild(out);
+      }
+      out.setAttribute('aria-hidden', 'true');
+      var sr = document.createElement('span');
+      sr.className = 'pm-visually-hidden';
+      sr.id = 'pmCount' + (++n);
+      sr.setAttribute('aria-live', 'polite');
+      out.insertAdjacentElement('afterend', sr);
+      var d = f.getAttribute('aria-describedby');
+      f.setAttribute('aria-describedby', d ? d + ' ' + sr.id : sr.id);
+      var timer = 0;
+      function words(left) { return left === 0 ? 'No characters left' : left === 1 ? '1 character left' : left + ' characters left'; }
+      function paint(announce) {
+        var used = f.value.length, left = Math.max(0, max - used);
+        var near = used >= max * 0.8;
+        var show = mode === 'always' || (mode === 'typing' && used > 0) || near;
+        out.hidden = !show;
+        out.textContent = words(left);
+        out.style.setProperty('--pm-count-used', Math.min(1, used / max).toFixed(3));
+        if (left <= Math.ceil(max * 0.1)) out.setAttribute('data-state', 'warning'); else out.removeAttribute('data-state');
+        clearTimeout(timer);
+        if (announce && near) timer = setTimeout(function () { sr.textContent = words(left); }, 1000);
+        else if (!near) sr.textContent = '';
+      }
+      f.addEventListener('input', function () { paint(true); });
+      // text set by a page's own script (a clear button, voice input) fires no input event: the page sends pm:count
+      f.addEventListener('pm:count', function () { paint(false); });
+      paint(false);
+    }
+    function scan() { document.querySelectorAll('input[maxlength][data-pm-count], textarea[maxlength][data-pm-count]').forEach(wire); }
+    scan();
+    if (typeof MutationObserver === 'function') {
+      var queued = false;
+      new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; scan(); }); })
+        .observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  /* ---- search fields ----
+     Each .pm-search gets a "Clear search" button after its input, shown while the input holds text. A press empties the
+     input, fires "input" (so a page's filter runs as if the person had deleted the text) and returns focus to it. */
+  function initSearch() {
+    function wire(box) {
+      var input = box.querySelector('input');
+      if (!input || box.querySelector('.pm-search__clear')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pm-search__clear';
+      btn.setAttribute('aria-label', 'Clear search');
+      if (input.id) btn.setAttribute('aria-controls', input.id);
+      input.insertAdjacentElement('afterend', btn);
+      function sync() { btn.hidden = !input.value; }
+      input.addEventListener('input', sync);
+      input.addEventListener('change', sync);
+      btn.addEventListener('click', function () {
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        sync();
+        input.focus();
+      });
+      sync();
+    }
+    document.querySelectorAll('.pm-search').forEach(wire);
+    if (typeof MutationObserver === 'function') {
+      var queued = false;
+      new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; document.querySelectorAll('.pm-search').forEach(wire); }); })
+        .observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  /* ---- drawer ----
+     A <dialog class="pm-drawer"> closes from its .pm-modal__close button and from a click on the dimmed page beside it
+     (the dialog element itself is the target only outside its panel). [data-pm-drawer-open="id"] on a button opens the
+     drawer with that id. A product's own open/close code keeps working: closing twice does nothing. */
+  function initDrawer() {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      var opener = t.closest && t.closest('[data-pm-drawer-open]');
+      if (opener) { var d = document.getElementById(opener.getAttribute('data-pm-drawer-open')); if (d && d.showModal && !d.open) { e.preventDefault(); d.showModal(); } return; }
+      if (t.matches && t.matches('dialog.pm-drawer[open]')) { t.close(); return; }
+      var close = t.closest && t.closest('dialog.pm-drawer .pm-modal__close');
+      if (close) { var dlg = close.closest('dialog.pm-drawer'); if (dlg && dlg.open) dlg.close(); }
+    });
+  }
+
   /* ---- tables that scroll sideways ----
      A .pm-table-wrap that is wider than its table needs no help. One whose table overflows (a phone, a wide table) can
      only be scrolled by a mouse or a finger, so while it overflows it becomes a focusable, named region: keyboard users
@@ -1584,6 +1694,9 @@ window.pmShell = (function () {
     initImageZoom();
     initHelp();
     initTables();
+    initDrawer();
+    initSearch();
+    initCharCount();
     initInPageNav();
     // the shared stat bar's figures pop in when it scrolls into view; a page that fills them later marks the bar
     // data-num-pop="manual" and calls pmShell.numPop(bar, '.pm-stat__value') once the numbers are in
