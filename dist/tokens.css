@@ -391,6 +391,18 @@
     /* filter */
     --pm-filter-label-gap: var(--pm-space-6);
     --pm-filter-option-gap: var(--pm-space-2);
+    /* table */
+    --pm-table-bg: var(--pm-color-surface-card);
+    --pm-table-border: var(--pm-color-border-subtle);
+    --pm-table-radius: var(--pm-radius-lg);
+    --pm-table-header-bg: var(--pm-color-surface-raised);
+    --pm-table-header-text: var(--pm-color-text-secondary);
+    --pm-table-header-rule: var(--pm-color-border-strong);
+    --pm-table-row-hover: var(--pm-color-surface-tint);
+    --pm-table-sorted-bg: var(--pm-color-accent-secondary-subtle);
+    --pm-table-cell-padding-y: var(--pm-space-3);
+    --pm-table-cell-padding-x: var(--pm-space-3);
+    --pm-table-compact-padding-y: var(--pm-space-1);
   }
 
   /* ===== mode: light ===== */

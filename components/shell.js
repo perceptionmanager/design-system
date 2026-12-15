@@ -1374,6 +1374,46 @@ window.pmShell = (function () {
   }
 
   var started = false;
+  /* ---- tables that scroll sideways ----
+     A .pm-table-wrap that is wider than its table needs no help. One whose table overflows (a phone, a wide table) can
+     only be scrolled by a mouse or a finger, so while it overflows it becomes a focusable, named region: keyboard users
+     Tab to it and scroll with the arrow keys (WCAG 2.1.1). It is named by the table's caption, or "Table". Attributes a
+     page set itself are left alone. Tables added later are picked up as they appear. */
+  function initTables() {
+    var seen = typeof WeakSet === 'function' ? new WeakSet() : null;
+    var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function (es) { es.forEach(function (e) { fitWrap(e.target); }); }) : null;
+    function fitWrap(w) {
+      var over = w.scrollWidth > w.clientWidth + 1;
+      var mine = w.hasAttribute('data-pm-scroll-region');
+      if (over && !w.hasAttribute('tabindex')) {
+        var cap = w.querySelector('caption');
+        w.setAttribute('tabindex', '0');
+        w.setAttribute('role', 'region');
+        if (!w.hasAttribute('aria-label') && !w.hasAttribute('aria-labelledby')) w.setAttribute('aria-label', (cap && cap.textContent.trim()) ? cap.textContent.trim() + ' (scrolls sideways)' : 'Table (scrolls sideways)');
+        w.setAttribute('data-pm-scroll-region', '');
+      } else if (!over && mine) {
+        w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-label'); w.removeAttribute('data-pm-scroll-region');
+      }
+    }
+    function scan(root) {
+      (root.querySelectorAll ? root.querySelectorAll('.pm-table-wrap') : []).forEach(function (w) {
+        if (seen && seen.has(w)) return;
+        if (seen) seen.add(w);
+        fitWrap(w);
+        if (ro) ro.observe(w); if (ro && w.firstElementChild) ro.observe(w.firstElementChild);
+      });
+    }
+    scan(document);
+    if (!ro) window.addEventListener('resize', function () { document.querySelectorAll('.pm-table-wrap').forEach(fitWrap); });
+    if (typeof MutationObserver === 'function') {
+      var queued = false;
+      new MutationObserver(function () {
+        if (queued) return; queued = true;
+        requestAnimationFrame(function () { queued = false; scan(document); });
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
   function init() {
     if (started) return;
     started = true;
@@ -1393,6 +1433,7 @@ window.pmShell = (function () {
     initImageModal();
     initImageZoom();
     initHelp();
+    initTables();
     // the shared stat bar's figures pop in when it scrolls into view; a page that fills them later marks the bar
     // data-num-pop="manual" and calls pmShell.numPop(bar, '.pm-stat__value') once the numbers are in
     document.querySelectorAll('.pm-page .pm-stat-bar:not([data-num-pop="manual"])').forEach(function (bar) { numPop(bar, '.pm-stat__value'); });

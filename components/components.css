@@ -144,6 +144,129 @@
   .pm-pill--interactive[aria-pressed="true"] .pm-pill__count, .pm-pill--interactive[aria-selected="true"] .pm-pill__count { color: var(--pm-color-text-secondary); }
   @media (max-width: 860px) { .pm-pill { font-size: var(--pm-type-caption-size); letter-spacing: 0; } }
 
+  /* ---- Table ----
+     A data table: <div class="pm-table-wrap"><table class="pm-table">…</table></div>. Wide tables scroll sideways inside the
+     wrap. Give column headers scope="col" (and row headers <th scope="row">). A sortable header holds a
+     <button class="pm-table__sort"> and the <th> carries aria-sort="ascending|descending|none"; the sorted column's cells
+     can take data-sorted to be tinted. Modifiers: --compact (dense working tables), --sticky (headers stay under the site
+     header while the page scrolls; the wrap then clips instead of scrolling), --stack (below 861px each row becomes a card
+     and each cell shows its data-label). docs/table.md. */
+  .pm-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--pm-table-border);
+    border-radius: var(--pm-table-radius);
+    background: var(--pm-table-bg);
+  }
+  .pm-table-wrap:has(> .pm-table--sticky) { overflow: clip; }
+  /* while it overflows, shell.js makes the wrap a focusable region so the arrow keys scroll it */
+  .pm-table-wrap:focus-visible { outline: var(--pm-focus-ring-width) solid var(--pm-color-focus-ring); outline-offset: var(--pm-focus-ring-offset); }
+  .pm-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--pm-type-small-size);
+    line-height: var(--pm-font-line-height-normal);
+    color: var(--pm-color-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .pm-table caption {
+    padding: var(--pm-space-4) var(--pm-table-cell-padding-x) var(--pm-space-2);
+    text-align: left;
+    font-weight: var(--pm-font-weight-semibold);
+    color: var(--pm-color-text-primary);
+  }
+  .pm-table th, .pm-table td {
+    padding: var(--pm-table-cell-padding-y) var(--pm-table-cell-padding-x);
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--pm-table-border);
+  }
+  .pm-table thead th {
+    vertical-align: bottom;
+    white-space: nowrap;
+    font-size: var(--pm-type-caption-size);
+    font-weight: var(--pm-font-weight-semibold);
+    letter-spacing: var(--pm-font-tracking-caps);
+    text-transform: uppercase;
+    color: var(--pm-table-header-text);
+    background: var(--pm-table-header-bg);
+    border-bottom-color: var(--pm-table-header-rule);
+  }
+  .pm-table tbody th { font-weight: var(--pm-font-weight-semibold); color: var(--pm-color-text-primary); }
+  .pm-table tbody tr:last-child > * { border-bottom: 0; }
+  .pm-table tbody tr:hover > * { background: var(--pm-table-row-hover); }
+  .pm-table tr[data-muted] > * { color: var(--pm-color-text-secondary); }
+  /* cells */
+  .pm-table .pm-table__num { text-align: right; white-space: nowrap; }
+  .pm-table .pm-table__code { font-family: var(--pm-font-family-mono); font-size: var(--pm-type-caption-size); color: var(--pm-color-text-secondary); white-space: nowrap; }
+  .pm-table .pm-table__nowrap { white-space: nowrap; }
+  .pm-table__primary { font-weight: var(--pm-font-weight-semibold); color: var(--pm-color-text-primary); }
+  .pm-table__sub { display: block; font-size: var(--pm-type-caption-size); color: var(--pm-color-text-tertiary); }
+  .pm-table .pm-table__empty { padding: var(--pm-space-10) var(--pm-space-6); text-align: center; color: var(--pm-color-text-secondary); }
+  /* sortable headers: the button keeps a 44px target; the arrow follows aria-sort (data-dir is the older spelling) */
+  .pm-table thead th:has(.pm-table__sort) { padding-block: 0; }
+  .pm-table__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pm-space-1);
+    min-height: var(--pm-layout-target-min);
+    margin-inline: calc(-1 * var(--pm-space-1));
+    padding: 0 var(--pm-space-1);
+    border: 0;
+    border-radius: var(--pm-radius-xs);
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .pm-table__sort:hover { color: var(--pm-color-text-interactive-hover); }
+  .pm-table__sort:focus-visible { outline: var(--pm-focus-ring-width) solid var(--pm-color-focus-ring); outline-offset: calc(-1 * var(--pm-focus-ring-width)); }
+  .pm-table__sort::after { content: ""; display: inline-block; min-width: .6em; }
+  th[aria-sort="ascending"] > .pm-table__sort::after, .pm-table__sort[data-dir="asc"]::after { content: "\2191"; }
+  th[aria-sort="descending"] > .pm-table__sort::after, .pm-table__sort[data-dir="desc"]::after { content: "\2193"; }
+  .pm-table thead th:is([aria-sort="ascending"], [aria-sort="descending"], [data-sorted]) {
+    color: var(--pm-color-text-accent-secondary);
+    box-shadow: inset 0 -2px 0 var(--pm-color-accent-secondary);
+  }
+  .pm-table td[data-sorted] { background: var(--pm-table-sorted-bg); }
+  .pm-table tbody tr:hover > td[data-sorted] { background: var(--pm-color-surface-tint-strong); }
+  .pm-table th.pm-table__num .pm-table__sort { flex-direction: row-reverse; }
+  /* density */
+  .pm-table--compact td, .pm-table--compact tbody th { padding-block: var(--pm-table-compact-padding-y); vertical-align: middle; }
+  /* sticky headers: they stop under the fixed site header */
+  .pm-table--sticky thead th { position: sticky; top: var(--pm-layout-nav-height); z-index: var(--pm-z-raised); }
+  /* a first column that stays while the table scrolls sideways: .pm-table--pin-first */
+  .pm-table--pin-first :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--pm-table-bg); }
+  .pm-table--pin-first thead th:first-child { z-index: calc(var(--pm-z-raised) + 1); background: var(--pm-table-header-bg); }
+  .pm-table--pin-first tbody tr:hover > :first-child { background: var(--pm-table-bg); }
+  @media (max-width: 860px) {
+    /* stacked: each row a block, each cell its label then its value */
+    .pm-table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .pm-table--stack, .pm-table--stack tbody, .pm-table--stack tr, .pm-table--stack th, .pm-table--stack td { display: block; }
+    .pm-table--stack tbody tr { padding: var(--pm-space-2) 0; border-bottom: 1px solid var(--pm-table-border); }
+    .pm-table--stack tbody tr:last-child { border-bottom: 0; }
+    .pm-table--stack tbody :is(th, td) { display: flex; justify-content: space-between; align-items: baseline; gap: var(--pm-space-4); padding: var(--pm-space-1) var(--pm-space-4); border: 0; text-align: right; }
+    .pm-table--stack tbody :is(th, td)[data-label]::before {
+      content: attr(data-label);
+      flex: 0 0 5.5rem;
+      text-align: left;
+      font-size: var(--pm-type-caption-size);
+      font-weight: var(--pm-font-weight-regular);
+      letter-spacing: var(--pm-font-tracking-caps);
+      text-transform: uppercase;
+      color: var(--pm-color-text-tertiary);
+    }
+    .pm-table--stack tbody :is(th, td):not([data-label]) { display: block; text-align: left; }
+    .pm-table--stack tbody tr:hover > * { background: none; }
+    .pm-table--stack td[data-sorted] { background: none; }
+  }
+  @media (forced-colors: active) {
+    .pm-table thead th { border-bottom: 2px solid CanvasText; }
+    .pm-table thead th:is([aria-sort="ascending"], [aria-sort="descending"], [data-sorted]) { box-shadow: none; text-decoration: underline 2px; text-underline-offset: 4px; }
+  }
+
   /* ---- Filter group ----
      A caps label above a row of interactive pills. Give the group role="group" and a name: aria-labelledby the label
      when the label names the choice, otherwise an aria-label. The gap between label and pills is a token, so every
