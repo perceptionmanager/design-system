@@ -62,6 +62,6 @@ A sortable header holds a button, and the header carries `aria-sort`:
 ## Accessibility
 
 - `scope="col"` on column headers and `scope="row"` on row headers.
-- **Scrolling sideways:** while a wrap is narrower than its table, `shell.js` makes it a focusable region (`tabindex="0"`, `role="region"`, named by the caption plus "(scrolls sideways)"), so keyboard users can Tab to it and scroll with the arrow keys (WCAG 2.1.1). It undoes this when the table fits again, and leaves alone a wrap whose page set these attributes itself. Tables added by script later are picked up.
+- **Scrolling sideways:** while a wrap is narrower than its table, `shell.js` makes it a focusable region (`tabindex="0"`, `role="region"`, named by the caption plus "(scrolls sideways)"), so keyboard users can Tab to it and scroll with the arrow keys (WCAG 2.1.1). It undoes this when the table fits again. A role or name the page set is kept, and a `tabindex="-1"` (focusable by script only, for a skip link) is raised to 0 while the table overflows, then restored. Tables added by script later are picked up.
 - Forced colors: the header rule turns solid and the sorted header is underlined.
 - Don't use a table for layout, and don't put a whole form row in one cell.

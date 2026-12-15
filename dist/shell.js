@@ -1529,14 +1529,20 @@ window.pmShell = (function () {
     function fitWrap(w) {
       var over = w.scrollWidth > w.clientWidth + 1;
       var mine = w.hasAttribute('data-pm-scroll-region');
-      if (over && !w.hasAttribute('tabindex')) {
+      var t = w.getAttribute('tabindex');
+      // tabindex="-1" only lets a script focus the wrap (a skip link), so it still needs to become reachable
+      if (over && !mine && (t === null || t === '-1')) {
         var cap = w.querySelector('caption');
+        w.setAttribute('data-pm-scroll-region', t === null ? '' : t);
         w.setAttribute('tabindex', '0');
-        w.setAttribute('role', 'region');
-        if (!w.hasAttribute('aria-label') && !w.hasAttribute('aria-labelledby')) w.setAttribute('aria-label', (cap && cap.textContent.trim()) ? cap.textContent.trim() + ' (scrolls sideways)' : 'Table (scrolls sideways)');
-        w.setAttribute('data-pm-scroll-region', '');
+        if (!w.hasAttribute('role')) { w.setAttribute('role', 'region'); w.setAttribute('data-pm-scroll-role', ''); }
+        if (!w.hasAttribute('aria-label') && !w.hasAttribute('aria-labelledby')) { w.setAttribute('aria-label', (cap && cap.textContent.trim()) ? cap.textContent.trim() + ' (scrolls sideways)' : 'Table (scrolls sideways)'); w.setAttribute('data-pm-scroll-label', ''); }
       } else if (!over && mine) {
-        w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-label'); w.removeAttribute('data-pm-scroll-region');
+        var was = w.getAttribute('data-pm-scroll-region');
+        if (was === '') w.removeAttribute('tabindex'); else w.setAttribute('tabindex', was);
+        if (w.hasAttribute('data-pm-scroll-role')) { w.removeAttribute('role'); w.removeAttribute('data-pm-scroll-role'); }
+        if (w.hasAttribute('data-pm-scroll-label')) { w.removeAttribute('aria-label'); w.removeAttribute('data-pm-scroll-label'); }
+        w.removeAttribute('data-pm-scroll-region');
       }
     }
     function scan(root) {
