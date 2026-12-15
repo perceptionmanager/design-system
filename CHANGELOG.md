@@ -2,6 +2,14 @@
 
 Breaking changes are marked **Breaking**. Products pin a tag; see `CONTRIBUTING.md`.
 
+## v0.19.0 (2026-12-15)
+
+The last batch from the USWDS gap analysis: native inputs, styled. Nothing in the products moves.
+
+- **Date, time, file and range inputs (new styles):** native controls keep the browser's own picker, keyboard and screen-reader support. Date, time, datetime-local, month and week use `.pm-input` as is (the picker icon dims until hover). A file input with `.pm-input` gets a system-styled "Choose file" button. `input.pm-range` is a slider with a track filled in the accent color up to the value, a 20px thumb, the focus ring on the thumb and a 44px hit area; shell.js keeps the fill current. Under forced colors the browser's own slider returns. `docs/forms.md`.
+- **Fields follow the theme for native parts:** inputs, text areas and selects carry `color-scheme`, so picker popups, a select's options, spin buttons and scrollbars render dark on dark pages and light on light ones. Pixel-compared on the Meal prototype and Role Analyzer: no change to what's on screen.
+- **Not built:** Button group, Breadcrumb and Side navigation. No product uses one; build each when a page needs it.
+
 ## v0.18.0 (2026-12-14)
 
 Third batch from the USWDS gap analysis: six components, each in Storybook and documented, with the products moved onto them. Everything that moved looks as before (pixel-compared), with the exceptions listed at the end.
