@@ -1,5 +1,8 @@
 # Decision log
 
+## 2026-12-15: Figma library synced to v0.19.0
+New section "Native inputs (date, time, file, range)" on the Components page, no new variables: **Date field** and **Time field** (the Text field's control with the picker icon at 70%), **File field** (the "Choose file" button: tint, strong border, semibold), and **Range** (6px track, accent fill to the value, 20px thumb). The pickers, file dialog and keyboard behavior are the browser's own and exist only in code. A check of the whole library found every component documented, no fallback fonts and no unresolved colors.
+
 ## 2026-12-15: v0.19.0 closes the USWDS gap analysis
 - **Native inputs are styled, not replaced.** Date, time, file and range keep the browser's controls (picker, keyboard, screen-reader support, mobile pickers); the system styles what CSS can reach and sets `color-scheme` on fields so the browser draws the rest in the page's theme. Custom date pickers and sliders are a large, ongoing accessibility cost for little gain here.
 - **Button group, Breadcrumb and Side navigation are "build when needed".** No product uses one; each is small to add when a real page asks for it.
