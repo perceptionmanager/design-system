@@ -1519,13 +1519,13 @@ window.pmShell = (function () {
   }
 
   /* ---- character count ----
-     A field with a maxlength and data-pm-count shows how many characters are left: "42 characters left", turning to the
-     warning color in the last 10%. data-pm-count="near" (the default) shows it only from 80% used, so short entries
-     look as they did; "typing" shows it once the field holds text; "always" shows it all the time. Screen readers hear it
-     only from 80% used, whatever the mode. A ring before the number fills with --pm-count-used (0–1). The count goes in the .pm-field__count of the
-     field's .pm-field (or [data-pm-field]) wrapper, or in the element named by data-pm-count-for="<field id>", or in a new span after the
-     field. Screen readers hear the count when the person pauses typing (one second), not on every key, and on focus
-     through aria-describedby. A page that sets the text from script dispatches a "pm:count" event on the field. */
+     A field with a maxlength and data-pm-count shows how many characters are left, "42 characters left", under the
+     field on the right, with a ring that fills as the field fills (--pm-count-used, 0–1). It turns coral in the last 10%.
+     data-pm-count="typing" (the default) shows it once the field holds text; "near" only from 80% used; "always" all the
+     time. Screen readers hear it only from 80% used, after a one-second pause in typing, and on focus through
+     aria-describedby. The count goes in the element named by data-pm-count-for="<field id>", or the .pm-field__count of
+     the field's .pm-field (or [data-pm-field]) wrapper, or a new one in the wrapper's .pm-field__foot, or in a new
+     .pm-field__foot right after the field. A page that sets the text from script dispatches "pm:count" on the field. */
   function initCharCount() {
     var n = 0;
     function wire(f) {
@@ -1533,10 +1533,17 @@ window.pmShell = (function () {
       var max = parseInt(f.getAttribute('maxlength'), 10);
       if (!(max > 0)) return;
       f.__pmCount = true;
-      var mode = f.getAttribute('data-pm-count') || 'near';
-      var out = (f.id && document.querySelector('[data-pm-count-for="' + f.id + '"]')) ||
-        (f.closest('.pm-field, [data-pm-field]') && f.closest('.pm-field, [data-pm-field]').querySelector('.pm-field__count'));
-      if (!out) { out = document.createElement('span'); out.className = 'pm-field__count'; f.insertAdjacentElement('afterend', out); }
+      var mode = f.getAttribute('data-pm-count') || 'typing';
+      var box = f.closest('.pm-field, [data-pm-field]');
+      var out = (f.id && document.querySelector('[data-pm-count-for="' + f.id + '"]')) || (box && box.querySelector('.pm-field__count'));
+      if (!out) {
+        out = document.createElement('span');
+        out.className = 'pm-field__count';
+        out.hidden = true;
+        var foot = box && box.querySelector('.pm-field__foot');
+        if (!foot) { foot = document.createElement('div'); foot.className = 'pm-field__foot'; f.insertAdjacentElement('afterend', foot); }
+        foot.appendChild(out);
+      }
       out.setAttribute('aria-hidden', 'true');
       var sr = document.createElement('span');
       sr.className = 'pm-visually-hidden';

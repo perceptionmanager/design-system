@@ -28,8 +28,9 @@ export const Pagination = {
 
 export const CharacterCount = {
   name: 'Character count',
-  render: () => wrap(label('data-pm-count="always" (top) and the default, which shows from 80% used (bottom, prefilled)') +
-    `<div class="pm-field"><div class="pm-field__head"><label class="pm-field__label" for="sbCount1">Description</label><span class="pm-field__count"></span></div><textarea class="pm-textarea" id="sbCount1" rows="3" maxlength="400" data-pm-count="always">Chilled melon with mint and sea salt.</textarea></div>
-     <div class="pm-field"><div class="pm-field__head"><label class="pm-field__label" for="sbCount2">Why it works</label><span class="pm-field__count"></span></div><input class="pm-input" id="sbCount2" maxlength="60" data-pm-count value="Bright acidity lifts the salt and cuts through the soft fruit"></div>`),
+  render: () => wrap(label('Default: the count appears under the field once it holds text (top, empty: type to see it). With help text the count shares its row (middle). Near the limit it turns coral (bottom, prefilled).') +
+    `<div class="pm-field"><label class="pm-field__label" for="sbCount1">Description</label><textarea class="pm-textarea" id="sbCount1" rows="3" maxlength="400" data-pm-count></textarea></div>
+     <div class="pm-field"><label class="pm-field__label" for="sbCount3">Summary</label><input class="pm-input" id="sbCount3" maxlength="120" data-pm-count aria-describedby="sbCount3Help" value="Seared salmon with dill"><div class="pm-field__foot"><p class="pm-field__help" id="sbCount3Help">One line, shown on the menu card.</p></div></div>
+     <div class="pm-field"><label class="pm-field__label" for="sbCount2">Why it works</label><input class="pm-input" id="sbCount2" maxlength="60" data-pm-count value="Bright acidity lifts the salt and cuts through the soft fruit"></div>`),
   play: async () => { if (window.pmShell && window.pmShell.init) { /* shell.js picks the fields up as they appear */ } },
 };
