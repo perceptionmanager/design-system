@@ -67,3 +67,15 @@ export const ChartParts = {
       <div class="pm-chart-legend"><span><i class="pm-chart-swatch pm-chart-fill--good"></i>In stock</span><span><i class="pm-chart-swatch pm-chart-fill--watch"></i>Low stock</span><span><i class="pm-chart-swatch pm-chart-fill--bad"></i>Critical</span><span><i class="pm-chart-swatch pm-chart-fill--off"></i>On hold</span></div>
       <div class="pm-chart-tip" role="tooltip" data-show style="position:static;margin-top:var(--pm-space-5);display:inline-block"><b>Salmon: 91</b><br><span>Main cabin, 9 points over target</span></div></div>`),
 };
+
+export const NativeInputs = {
+  name: 'Native inputs',
+  render: () => wrap(label('Date, time and file are .pm-input on native inputs; the range is .pm-range. Pickers and the file dialog are the browser’s own, in the page’s theme.') +
+    `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:var(--pm-space-6);max-width:56rem">
+      <div class="pm-field"><label class="pm-field__label" for="sbDate">Start date</label><input class="pm-input" type="date" id="sbDate" value="2027-01-04"></div>
+      <div class="pm-field"><label class="pm-field__label" for="sbTime">Time</label><input class="pm-input" type="time" id="sbTime" value="08:30"></div>
+      <div class="pm-field"><label class="pm-field__label" for="sbFile">Resume</label><input class="pm-input" type="file" id="sbFile" accept=".pdf,.docx" aria-describedby="sbFileHelp"><div class="pm-field__foot"><p class="pm-field__help" id="sbFileHelp">PDF or Word, up to 5 MB.</p></div></div>
+      <div class="pm-field"><label class="pm-field__label" for="sbRange">Fit cutoff: <output id="sbRangeOut" for="sbRange">70</output></label><input class="pm-range" type="range" id="sbRange" min="0" max="100" value="70" oninput="document.getElementById('sbRangeOut').value=this.value"></div>
+    </div>`),
+};
+

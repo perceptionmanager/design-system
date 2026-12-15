@@ -1,5 +1,10 @@
 # Decision log
 
+## 2026-12-15: v0.19.0 closes the USWDS gap analysis
+- **Native inputs are styled, not replaced.** Date, time, file and range keep the browser's controls (picker, keyboard, screen-reader support, mobile pickers); the system styles what CSS can reach and sets `color-scheme` on fields so the browser draws the rest in the page's theme. Custom date pickers and sliders are a large, ongoing accessibility cost for little gain here.
+- **Button group, Breadcrumb and Side navigation are "build when needed".** No product uses one; each is small to add when a real page asks for it.
+- **Clean-ups done in the products:** the Meal prototype's alerts are `.pm-alert--warning`; Job Finder's token dialog uses the Panel modal's actions row (buttons right-aligned, full width on phones, as in the other dialogs); the evals admin tables are `.pm-table` (cells top-aligned for long text); the evals help popovers were already the system's contextual help.
+
 ## 2026-12-15: Figma library synced to v0.18.0
 New section "Tabs, Summary, Validation, Empty state, Prose & Charts" on the Components page. No new variables (v0.18 added no tokens).
 - **Tabs / List** (instances of Pill (interactive), one Selected, hairline under) and a Tabs example with a panel.

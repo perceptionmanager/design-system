@@ -1585,6 +1585,27 @@ window.pmShell = (function () {
     }
   }
 
+  /* ---- range fill ----
+     Each input.pm-range gets --pm-range-fill (0–100%) for the filled part of its track, on load, as it moves and
+     when a page sets its value and dispatches "input" or "change". Ranges added later are picked up. */
+  function initRange() {
+    function paint(r) {
+      var min = parseFloat(r.min || 0), max = parseFloat(r.max || 100), v = parseFloat(r.value);
+      var pct = max > min ? (v - min) / (max - min) * 100 : 0;
+      r.style.setProperty('--pm-range-fill', Math.max(0, Math.min(100, pct)) + '%');
+    }
+    function scan() { document.querySelectorAll('input.pm-range').forEach(function (r) { if (!r.__pmRange) { r.__pmRange = true; paint(r); } }); }
+    ['input', 'change'].forEach(function (t) {
+      document.addEventListener(t, function (e) { if (e.target && e.target.matches && e.target.matches('input.pm-range')) paint(e.target); });
+    });
+    scan();
+    if (typeof MutationObserver === 'function') {
+      var queued = false;
+      new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; scan(); }); })
+        .observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
   /* ---- tabs ----
      Each .pm-tabs with role="tab" buttons (aria-controls naming their panel): clicking or arrowing selects a tab, shows
      its panel and hides the others. Arrow Left/Right move between tabs (wrapping), Home and End jump to the ends; only
@@ -1760,6 +1781,7 @@ window.pmShell = (function () {
     initSearch();
     initCharCount();
     initTabs();
+    initRange();
     initInPageNav();
     // the shared stat bar's figures pop in when it scrolls into view; a page that fills them later marks the bar
     // data-num-pop="manual" and calls pmShell.numPop(bar, '.pm-stat__value') once the numbers are in

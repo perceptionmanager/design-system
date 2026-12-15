@@ -77,3 +77,20 @@ With help or error text, put it in a `.pm-field__foot` after the control; the co
 - Fields use 16px text on phones so iOS does not zoom in on focus. The code text area drops to 14px above 860px.
 - The control edge is `color.border.control`, 3:1 or more against every surface in both themes (WCAG 1.4.11). Hover turns it cyan; focus replaces it with the focus ring.
 - Windows high-contrast mode redraws the edges and checked states with system colors.
+
+## Date, time, file and range (v0.18.1)
+
+Native controls, styled: the browser keeps its own picker, keyboard and screen-reader support, so there are no custom widgets to maintain.
+
+```html
+<input class="pm-input" type="date" id="start">
+<input class="pm-input" type="time" id="at">
+<input class="pm-input" type="file" id="cv" accept=".pdf,.docx">
+<input class="pm-range" type="range" id="fit" min="0" max="100" value="70">
+```
+
+- **Theme:** fields (inputs, text areas, selects) carry `color-scheme`, so a date or time picker's icon and popup, a select's options, spin buttons and scrollbars follow the page's theme.
+- **Date and time** (also `datetime-local`, `month`, `week`): `.pm-input` as is. The picker icon dims until hover. Show the expected format in help text if people may type it.
+- **File:** `.pm-input` on a file input gives the "Choose file" button the system's look (tint, strong border, semibold). Say what files are accepted in help text, and set `accept`.
+- **Range:** `.pm-range` on `<input type="range">`: a 6px track filled in the accent color up to the value, a 20px thumb, the focus ring on the thumb and a 44px tall hit area. shell.js keeps the fill current (`--pm-range-fill`), including when a page sets the value and dispatches `input` or `change`. Show the value next to it in text; under forced colors the browser's own slider returns.
+
