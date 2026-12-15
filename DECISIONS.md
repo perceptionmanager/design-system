@@ -1,5 +1,14 @@
 # Decision log
 
+## 2026-12-14: Figma library synced to v0.17.0
+New section "Search, Pagination, Step indicator, Count & Drawer" on the Components page. No new variables (v0.17 added no tokens).
+- **Character count** (State: Default, Near limit, Full, Error): the ring is two arcs (track in border/subtle, fill in the text color); neutral, coral (text/accent) in the last 10%, field error color past a soft limit. **Field foot** (Show help, Show count): help left, count right; examples show a count alone and a count beside help text.
+- **Search field** (State: Empty, Filled, Focus), built from the Text field's control with the magnifier and the 44px clear button.
+- **Step indicator / Item** (State: Upcoming, Current, Done, Disabled; Number, Name, Sub, Show sub) and desktop and phone examples.
+- **Pagination** (Width: Desktop, Phone) from Tertiary Button instances; on phones the labels shorten and lose side padding.
+- **Drawer** (Width: Default 640, Wide 768; Title, Lede, Show lede) with the Modal close button, Elevation/3 and an example open over a scrim.
+- **Not in Figma:** the slide-in, the row opening as the count appears, focus handling and the clear button's behavior are code-only; descriptions say where.
+
 ## 2026-12-14: v0.17.0 components from the USWDS gap analysis
 Search, Pagination, Step indicator, Character count and Drawer, each taken from the product that already had one where possible.
 - **Drawer** is Job Finder's activity log panel, moved without change; the log inside it stays local (only Job Finder has one).
