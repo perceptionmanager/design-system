@@ -195,6 +195,10 @@
     background: var(--pm-table-header-bg);
     border-bottom-color: var(--pm-table-header-rule);
   }
+  /* more room against the table border than between columns */
+  .pm-table :is(th, td):first-child { padding-left: var(--pm-table-edge-padding-x); }
+  .pm-table :is(th, td):last-child { padding-right: var(--pm-table-edge-padding-x); }
+  .pm-table caption { padding-inline: var(--pm-table-edge-padding-x); }
   .pm-table tbody th { font-weight: var(--pm-font-weight-semibold); color: var(--pm-color-text-primary); }
   .pm-table tbody tr:last-child > * { border-bottom: 0; }
   .pm-table tbody tr:hover > * { background: var(--pm-table-row-hover); }

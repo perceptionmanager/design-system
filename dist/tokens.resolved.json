@@ -4204,19 +4204,28 @@
     "type": "dimension",
     "tier": "components",
     "value": {
-      "value": 0.75,
+      "value": 1,
       "unit": "rem"
     },
-    "aliasOf": "space.3"
+    "aliasOf": "space.4"
+  },
+  "table.edge-padding-x": {
+    "type": "dimension",
+    "tier": "components",
+    "value": {
+      "value": 1.25,
+      "unit": "rem"
+    },
+    "aliasOf": "space.5"
   },
   "table.compact-padding-y": {
     "type": "dimension",
     "tier": "components",
     "value": {
-      "value": 0.25,
+      "value": 0.5,
       "unit": "rem"
     },
-    "aliasOf": "space.1"
+    "aliasOf": "space.2"
   },
   "$modes": {
     "light": {

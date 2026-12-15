@@ -25,7 +25,7 @@ A data table: rows of records with named columns. Added in v0.16.0; it replaces 
 | Class or attribute | What it does |
 | --- | --- |
 | `.pm-table-wrap` | The card around the table (`table.bg`, `table.border`, `table.radius`). Scrolls sideways when the table is wider. |
-| `.pm-table` | Small text, tabular figures, a line between rows (`table.border`), a row tint on hover (`table.row-hover`). Cells are `table.cell-padding-y` × `table.cell-padding-x` (12px). |
+| `.pm-table` | Small text, tabular figures, a line between rows (`table.border`), a row tint on hover (`table.row-hover`). Cells are `table.cell-padding-y` (12px) by `table.cell-padding-x` (16px); the first and last columns get `table.edge-padding-x` (20px) against the border. |
 | `<caption>` | The table's name, semibold, at the top left. Recommended: it also names the scroll region (below). |
 | `thead th` | Caps caption-size headers in `table.header-text` on `table.header-bg`, with `table.header-rule` under them. |
 | `tbody th scope="row"` | A row header, semibold. |
@@ -54,7 +54,7 @@ A sortable header holds a button, and the header carries `aria-sort`:
 | Modifier | Use |
 | --- | --- |
 | `.pm-table-wrap--flush` | On the wrap: no outline, background or radius, for a table that already sits in a card. |
-| `.pm-table--compact` | Dense working tables (Job Finder): rows padded `table.compact-padding-y` (4px), cells centered vertically. |
+| `.pm-table--compact` | Dense working tables (Job Finder): rows padded `table.compact-padding-y` (8px), cells centered vertically. |
 | `.pm-table--sticky` | Column headers stay under the fixed site header while the page scrolls. The wrap clips instead of scrolling, so give the table room (or a `min-width` with its own scroll container). |
 | `.pm-table--pin-first` | The first column stays in place while the table scrolls sideways. |
 | `.pm-table--stack` | Below 861px each row becomes a block and each cell shows its `data-label` before its value. Give every cell a `data-label`; a cell without one (a title) runs full width. The header row is hidden visually but kept for screen readers. |

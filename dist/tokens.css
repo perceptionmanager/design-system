@@ -401,8 +401,9 @@
     --pm-table-row-hover: var(--pm-color-surface-tint);
     --pm-table-sorted-bg: var(--pm-color-accent-secondary-subtle);
     --pm-table-cell-padding-y: var(--pm-space-3);
-    --pm-table-cell-padding-x: var(--pm-space-3);
-    --pm-table-compact-padding-y: var(--pm-space-1);
+    --pm-table-cell-padding-x: var(--pm-space-4);
+    --pm-table-edge-padding-x: var(--pm-space-5);
+    --pm-table-compact-padding-y: var(--pm-space-2);
   }
 
   /* ===== mode: light ===== */
