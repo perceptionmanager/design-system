@@ -1518,6 +1518,54 @@ window.pmShell = (function () {
     });
   }
 
+  /* ---- search fields ----
+     Each .pm-search gets a "Clear search" button after its input, shown while the input holds text. A press empties the
+     input, fires "input" (so a page's filter runs as if the person had deleted the text) and returns focus to it. */
+  function initSearch() {
+    function wire(box) {
+      var input = box.querySelector('input');
+      if (!input || box.querySelector('.pm-search__clear')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pm-search__clear';
+      btn.setAttribute('aria-label', 'Clear search');
+      if (input.id) btn.setAttribute('aria-controls', input.id);
+      input.insertAdjacentElement('afterend', btn);
+      function sync() { btn.hidden = !input.value; }
+      input.addEventListener('input', sync);
+      input.addEventListener('change', sync);
+      btn.addEventListener('click', function () {
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        sync();
+        input.focus();
+      });
+      sync();
+    }
+    document.querySelectorAll('.pm-search').forEach(wire);
+    if (typeof MutationObserver === 'function') {
+      var queued = false;
+      new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; document.querySelectorAll('.pm-search').forEach(wire); }); })
+        .observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  /* ---- drawer ----
+     A <dialog class="pm-drawer"> closes from its .pm-modal__close button and from a click on the dimmed page beside it
+     (the dialog element itself is the target only outside its panel). [data-pm-drawer-open="id"] on a button opens the
+     drawer with that id. A product's own open/close code keeps working: closing twice does nothing. */
+  function initDrawer() {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      var opener = t.closest && t.closest('[data-pm-drawer-open]');
+      if (opener) { var d = document.getElementById(opener.getAttribute('data-pm-drawer-open')); if (d && d.showModal && !d.open) { e.preventDefault(); d.showModal(); } return; }
+      if (t.matches && t.matches('dialog.pm-drawer[open]')) { t.close(); return; }
+      var close = t.closest && t.closest('dialog.pm-drawer .pm-modal__close');
+      if (close) { var dlg = close.closest('dialog.pm-drawer'); if (dlg && dlg.open) dlg.close(); }
+    });
+  }
+
   /* ---- tables that scroll sideways ----
      A .pm-table-wrap that is wider than its table needs no help. One whose table overflows (a phone, a wide table) can
      only be scrolled by a mouse or a finger, so while it overflows it becomes a focusable, named region: keyboard users
@@ -1584,6 +1632,8 @@ window.pmShell = (function () {
     initImageZoom();
     initHelp();
     initTables();
+    initDrawer();
+    initSearch();
     initInPageNav();
     // the shared stat bar's figures pop in when it scrolls into view; a page that fills them later marks the bar
     // data-num-pop="manual" and calls pmShell.numPop(bar, '.pm-stat__value') once the numbers are in
