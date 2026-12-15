@@ -1,5 +1,14 @@
 # Decision log
 
+## 2026-12-14: v0.18.0 components from the USWDS gap analysis
+Tabs, Summary box, Validation, Empty state, Prose and chart parts, each taken from the product that already had one.
+- **Tabs look like the catalog's pills, not folder tabs** (GOV.UK's look), so they match the filter pills elsewhere. The behavior follows the ARIA tabs pattern with automatic activation, plus URL hashes so a tab can be linked.
+- **Validation lists failing rules by default**, as the Meal prototype does: passing rules drop out, so the list is short and every item is something to fix. The checklist variant is there for cases where seeing what's already right helps. Neither is a live region, to avoid talking over typing.
+- **Chart parts are the pieces two or more charts share** (legend, swatches, status fills, bar list, tooltip). Whole chart types used by one product stay local until a second product needs them. The status fills keep `!important` so they win over a mark's own series color wherever it's set.
+- **Prose leaves classed lists alone**, so custom lists inside reading copy (numbered steps, link lists) keep their own layout.
+- **In-page navigation glide owns the scroll while it runs:** it switches the page's CSS smooth scrolling off for its duration (and restores it after, or when the reader takes over with the wheel, touch or keys), because two smoothing mechanisms on the same scroll fight and release the underline lock early.
+- **Empty-state and prose headings use the type scale's line height** instead of the browser's default, a 2px difference in the UX Briefing.
+
 ## 2026-12-14: Figma library synced to v0.17.0
 New section "Search, Pagination, Step indicator, Count & Drawer" on the Components page. No new variables (v0.17 added no tokens).
 - **Character count** (State: Default, Near limit, Full, Error): the ring is two arcs (track in border/subtle, fill in the text color); neutral, coral (text/accent) in the last 10%, field error color past a soft limit. **Field foot** (Show help, Show count): help left, count right; examples show a count alone and a count beside help text.

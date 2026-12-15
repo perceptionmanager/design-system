@@ -1163,6 +1163,156 @@
   .pm-help__card > .pm-help__foot { margin-top: var(--pm-space-3); padding-top: var(--pm-space-3); border-top: 1px solid var(--pm-color-border-subtle); font-size: var(--pm-type-small-size); line-height: var(--pm-type-small-line-height); color: var(--pm-color-text-secondary); }
   .pm-help__card strong { font-weight: var(--pm-font-weight-semibold); }
   @media (prefers-reduced-motion: reduce) { .pm-help__card, .pm-help__btn { transition: none; } }
+
+  /* ---- tabs ----
+     Views of one page that the reader switches between: <div class="pm-tabs"> holding a .pm-tabs__list
+     (role="tablist", aria-label) of interactive pills (<button class="pm-pill pm-pill--interactive" role="tab"
+     id aria-controls aria-selected>) and one .pm-tabs__panel per tab (role="tabpanel", aria-labelledby, tabindex="0";
+     all but the selected one hidden). shell.js adds the keyboard (arrows, Home, End; only the selected tab is in the Tab
+     order), keeps the URL hash in step (data-pm-hash on a tab; the first tab clears it) and fires "pm:tabchange" on the
+     .pm-tabs with { tab, panel } so a page can draw what the panel shows. From the portfolio's catering catalog. */
+  .pm-tabs__list {
+    display: flex; flex-wrap: wrap; gap: var(--pm-space-2);
+    padding-bottom: var(--pm-space-4); margin-bottom: var(--pm-space-8);
+    border-bottom: 1px solid var(--pm-color-border-subtle);
+  }
+  .pm-tabs__panel[hidden] { display: none; }
+  .pm-tabs__panel:focus-visible { outline: var(--pm-focus-ring-width) solid var(--pm-color-focus-ring); outline-offset: var(--pm-focus-ring-offset); border-radius: var(--pm-radius-sm); }
+
+  /* ---- summary box ----
+     Key facts at a glance: <dl class="pm-summary"> of .pm-summary__row (<div><dt>…</dt><dd>…</dd></div>), two per line
+     with hairlines between, one per line below 861px. Use an even number of rows. From the patient portal case study. */
+  .pm-summary {
+    display: grid; grid-template-columns: 1fr 1fr; margin: 0;
+    border: 1px solid var(--pm-color-border-subtle); border-radius: var(--pm-radius-lg);
+    background: var(--pm-color-surface-card); overflow: hidden;
+  }
+  .pm-summary__row { display: flex; flex-direction: column; gap: var(--pm-space-2); padding: var(--pm-space-5) var(--pm-space-6); border-bottom: 1px solid var(--pm-color-border-subtle); }
+  .pm-summary__row:nth-child(odd) { border-right: 1px solid var(--pm-color-border-subtle); }
+  .pm-summary__row:nth-last-child(-n+2) { border-bottom: none; }
+  .pm-summary__row dt { font-size: var(--pm-type-caption-size); letter-spacing: var(--pm-font-tracking-caps); text-transform: uppercase; color: var(--pm-color-text-tertiary); }
+  .pm-summary__row dd { margin: 0; font-size: var(--pm-type-body-size); line-height: var(--pm-font-line-height-normal); color: var(--pm-color-text-primary); }
+  @media (max-width: 860px) {
+    .pm-summary { grid-template-columns: 1fr; }
+    .pm-summary__row { padding: var(--pm-space-4) var(--pm-space-5); }
+    .pm-summary__row:nth-child(odd) { border-right: none; }
+    .pm-summary__row:nth-last-child(2) { border-bottom: 1px solid var(--pm-color-border-subtle); }
+  }
+
+  /* ---- validation ----
+     What an entry still needs: <ul class="pm-validation" aria-label="…"> with one <li> per rule. By default it lists
+     only the rules still failing, each behind a warning bar (the Meal prototype's "Fix before approving"). The
+     --checklist modifier lists every rule with a mark: data-state="met" (✓) or "unmet" (!), plus visually hidden
+     ", done" / ", not done yet" text. Tie it to the field with aria-describedby; update it as the person types. */
+  .pm-validation { display: grid; gap: var(--pm-space-2); margin: var(--pm-space-3) 0 var(--pm-space-4); padding: 0; list-style: none; font-size: var(--pm-type-small-size); }
+  .pm-validation > li { padding-left: var(--pm-space-3); border-left: 3px solid var(--pm-color-status-warning); }
+  .pm-validation > li[data-state="met"] { border-left-color: var(--pm-color-status-success); }
+  .pm-validation__detail { display: block; color: var(--pm-color-text-secondary); }
+  .pm-validation--checklist > li { display: grid; grid-template-columns: auto 1fr; gap: var(--pm-space-3); align-items: start; padding-left: 0; border-left: 0; }
+  .pm-validation--checklist > li::before {
+    content: "!"; width: var(--pm-space-5); height: var(--pm-space-5); display: grid; place-items: center; margin-top: 1px; border-radius: 50%;
+    font-size: var(--pm-type-caption-size); font-weight: var(--pm-font-weight-bold); line-height: 1;
+    background: var(--pm-color-status-warning); color: var(--pm-color-text-on-accent);
+  }
+  .pm-validation--checklist > li[data-state="met"]::before { content: "✓"; background: var(--pm-color-status-success); }
+  @media (forced-colors: active) {
+    .pm-validation > li { border-left-color: CanvasText; }
+    .pm-validation--checklist > li::before { forced-color-adjust: none; background: Canvas; color: CanvasText; box-shadow: inset 0 0 0 1px CanvasText; }
+  }
+
+  /* ---- empty state ----
+     What shows where content would be: no results, nothing yet, or data that couldn't load. .pm-empty is a quiet box
+     (title .pm-empty__title, a sentence on what to do, optional .pm-empty__actions); .pm-empty--inline drops the box and
+     centers the text, for inside a panel or list. In a table use .pm-table__empty. Say why it's empty and what to do. */
+  .pm-empty { padding: var(--pm-space-8); color: var(--pm-color-text-secondary); background: var(--pm-color-surface-card); border: 1px solid var(--pm-color-border-subtle); border-radius: var(--pm-radius-lg); }
+  .pm-empty__title { margin: 0 0 var(--pm-space-2); font-family: var(--pm-type-heading-sm-family); font-weight: var(--pm-type-heading-sm-weight); font-size: var(--pm-type-heading-sm-size); line-height: var(--pm-type-heading-sm-line-height); color: var(--pm-color-text-primary); }
+  .pm-empty > p { margin: 0; line-height: var(--pm-font-line-height-relaxed); }
+  p.pm-empty { margin: 0; }
+  .pm-empty__actions { display: flex; flex-wrap: wrap; gap: var(--pm-space-3); margin-top: var(--pm-space-5); }
+  .pm-empty--inline { padding: var(--pm-space-8) 0; text-align: center; background: none; border: 0; border-radius: 0; }
+  .pm-empty--inline .pm-empty__actions { justify-content: center; }
+
+  /* ---- prose ----
+     Long-form text set as reading copy: headings, paragraphs, lists, links, quotes and code inside .pm-prose get the
+     system's reading rhythm. Secondary text at a relaxed line height; headings and strong text in the primary color.
+     The width is the container's: cap it near 70ch where it can run wide. From the UX Briefing's detail text. */
+  .pm-prose { color: var(--pm-color-text-secondary); line-height: var(--pm-font-line-height-relaxed); }
+  .pm-prose :where(p, ul, ol, blockquote, pre, figure) { margin: 0; }
+  .pm-prose :where(p, ul, ol, blockquote, pre, figure) + :where(p, ul, ol, blockquote, pre, figure) { margin-top: var(--pm-space-4); }
+  .pm-prose :where(h2, h3, h4) { margin: 0 0 var(--pm-space-2); color: var(--pm-color-text-primary); font-family: var(--pm-font-family-display); font-weight: var(--pm-font-weight-regular); line-height: var(--pm-font-line-height-snug); }
+  .pm-prose h2 { font-size: var(--pm-type-heading-md-size); }
+  .pm-prose :where(h3, h4) { font-size: var(--pm-type-heading-sm-size); }
+  .pm-prose * + :where(h2, h3, h4) { margin-top: var(--pm-space-8); }
+  .pm-prose :where(ul, ol):not([class]) { padding-left: var(--pm-space-6); }   /* plain lists only: a classed list keeps its own layout */
+  .pm-prose :where(ul, ol):not([class]) > li + li { margin-top: var(--pm-space-2); }
+  .pm-prose :where(strong, b) { color: var(--pm-color-text-primary); font-weight: var(--pm-font-weight-semibold); }
+  .pm-prose a:not([class]) { color: var(--pm-color-text-primary); text-decoration: underline; text-decoration-color: var(--pm-color-border-strong); text-underline-offset: 3px; transition: text-decoration-color var(--pm-motion-hover); }
+  .pm-prose a:not([class]):hover { text-decoration-color: var(--pm-color-accent-secondary); }
+  .pm-prose blockquote { padding-left: var(--pm-space-4); border-left: 3px solid var(--pm-color-border-accent); color: var(--pm-color-text-primary); }
+  .pm-prose :where(code, kbd) { font-family: var(--pm-font-family-mono); font-size: .9em; }
+  .pm-prose pre { padding: var(--pm-space-4); overflow-x: auto; border-radius: var(--pm-radius-md); background: var(--pm-color-surface-sunken); }
+
+  /* ---- chart parts ----
+     Pieces for simple charts drawn in HTML, from the portfolio's catering catalog. Colors are the chart tokens
+     (docs/charts.md), so the color-blind-safe and contrast options and forced colors apply. Pair every chart with a
+     text alternative (a caption, a table or a visually hidden summary). */
+  /* legend: <ul class="pm-chart-legend"> of items, each a .pm-chart-swatch and a label */
+  .pm-chart-legend { display: flex; flex-wrap: wrap; gap: var(--pm-space-2) var(--pm-space-5); margin: var(--pm-space-4) 0 0; padding: 0; list-style: none; font-size: var(--pm-type-caption-size); color: var(--pm-color-text-secondary); }
+  .pm-chart-legend--top { margin: 0 0 var(--pm-space-4); }
+  .pm-chart-legend > * { display: inline-flex; align-items: center; }
+  /* swatch: series 1 by default; --s2 for series 2 (with its pattern under the color-blind-safe option); --ref for a dashed reference line */
+  .pm-chart-swatch { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--pm-color-chart-series-1); }
+  .pm-chart-swatch--s2 { background-color: var(--pm-color-chart-series-2); background-image: var(--pm-chart-fill-series-2); }
+  .pm-chart-swatch--ref { width: 18px; height: 0; border-radius: 0; background: none; border-top: 1.5px dashed var(--pm-color-chart-reference); }
+  /* status fills, for any bar, segment or swatch. Color backs up a word, never alone. !important so they win over a
+     mark's own series color, wherever that is set. */
+  .pm-chart-fill--good { background-color: var(--pm-color-chart-good) !important; background-image: none !important; }
+  .pm-chart-fill--watch { background-color: var(--pm-color-chart-watch) !important; background-image: var(--pm-chart-fill-watch) !important; }
+  .pm-chart-fill--bad { background-color: var(--pm-color-chart-bad) !important; background-image: var(--pm-chart-fill-bad) !important; }
+  .pm-chart-fill--off { background-color: var(--pm-color-chart-off) !important; background-image: none !important; }
+  /* bar list: a label column and a bar per row, value at the bar's end. .pm-chart-bars > (.pm-chart-bars__label +
+     .pm-chart-bars__track > .pm-chart-bars__area > .pm-chart-bars__bar[style="width:…%"] + .pm-chart-bars__val).
+     A __group holds two tracks (series 1 and 2) for one label. Below 641px the label sits above its bar. */
+  .pm-chart-bars { display: grid; grid-template-columns: max-content 1fr; gap: var(--pm-space-2) var(--pm-space-3); align-items: center; }
+  .pm-chart-bars__label { font-size: var(--pm-type-small-size); color: var(--pm-color-text-secondary); white-space: nowrap; }
+  .pm-chart-bars__track { position: relative; display: flex; align-items: center; min-height: 28px; padding-right: 8ch; cursor: default; }
+  .pm-chart-bars__area { position: relative; flex: 1; display: flex; align-items: center; height: 100%; }
+  .pm-chart-bars__bar { height: 14px; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--pm-color-chart-series-1); }
+  .pm-chart-bars__bar--s2 { background-color: var(--pm-color-chart-series-2); background-image: var(--pm-chart-fill-series-2); }
+  .pm-chart-bars__val { font-size: var(--pm-type-caption-size); color: var(--pm-color-text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pm-chart-bars__area .pm-chart-bars__val { position: absolute; top: 50%; transform: translateY(-50%); margin-left: 8px; }
+  .pm-chart-bars__track:hover .pm-chart-bars__bar { filter: brightness(1.12); }
+  .pm-chart-bars__group { display: flex; flex-direction: column; gap: 2px; padding: 3px 0; }
+  .pm-chart-bars__group .pm-chart-bars__track { min-height: 18px; }
+  .pm-chart-bars__group .pm-chart-bars__bar { height: 10px; }
+  @media (max-width: 640px) { .pm-chart-bars { grid-template-columns: 1fr; gap: 2px var(--pm-space-3); } .pm-chart-bars__label { margin-top: var(--pm-space-2); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .pm-chart-bars__bar { transition: width .6s cubic-bezier(.2, .7, .2, 1); }
+    .pm-chart-bars__area .pm-chart-bars__val { transition: left .6s cubic-bezier(.2, .7, .2, 1); }
+  }
+  /* tooltip: one per page, <div class="pm-chart-tip" role="tooltip">, placed by the page's script at the pointer
+     (position: fixed) and shown with data-show. Pointer-only: put the same facts in the chart's text alternative. */
+  .pm-chart-tip {
+    position: fixed; z-index: var(--pm-z-toast); pointer-events: none; max-width: 240px;
+    padding: var(--pm-space-2) var(--pm-space-3); border-radius: var(--pm-radius-sm);
+    background: var(--pm-color-surface-raised); border: 1px solid var(--pm-color-border-strong);
+    color: var(--pm-color-text-primary); font-size: var(--pm-type-caption-size); line-height: 1.45;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .25); opacity: 0; transition: opacity var(--pm-duration-fast) ease;
+  }
+  .pm-chart-tip[data-show] { opacity: 1; }
+  .pm-chart-tip b { font-weight: var(--pm-font-weight-semibold); }
+  .pm-chart-tip span { color: var(--pm-color-text-secondary); }
+  /* forced colors paint over backgrounds: draw marks in the text color, series 2 as an outline, watch and bad with the
+     color-blind-safe patterns */
+  @media (forced-colors: active) {
+    .pm-chart-bars__bar, .pm-chart-swatch:not(.pm-chart-swatch--ref) { forced-color-adjust: none; background: CanvasText !important; }
+    .pm-chart-bars__bar--s2, .pm-chart-swatch--s2 { background: Canvas !important; box-shadow: inset 0 0 0 2px CanvasText; }
+    .pm-chart-fill--good { forced-color-adjust: none; background: CanvasText !important; }
+    .pm-chart-fill--watch { forced-color-adjust: none; background: repeating-linear-gradient(90deg, CanvasText 0 2px, Canvas 2px 5px) !important; box-shadow: inset 0 0 0 1px CanvasText; }
+    .pm-chart-fill--bad { forced-color-adjust: none; background: repeating-linear-gradient(45deg, CanvasText 0 2px, Canvas 2px 5px), repeating-linear-gradient(-45deg, CanvasText 0 2px, Canvas 2px 5px) !important; box-shadow: inset 0 0 0 1px CanvasText; }
+    .pm-chart-fill--off { forced-color-adjust: none; background: Canvas !important; box-shadow: inset 0 0 0 1px CanvasText; }
+    .pm-chart-swatch--ref { border-top-color: CanvasText; }
+  }
 }
 
 @keyframes pm-count-in { from { opacity: 0; transform: translateY(calc(-1 * var(--pm-space-1))); } }

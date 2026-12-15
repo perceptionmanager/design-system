@@ -1467,12 +1467,17 @@ window.pmShell = (function () {
       var start = window.scrollY, dist = dest - start;
       lock = idx;
       update();
-      function finish() { lock = -1; ticking = false; update(); if (done) done(); }
+      // the glide sets each frame itself: CSS smooth scrolling (scroll-behavior: smooth on the page) would turn every
+      // step into a second, browser-driven animation that lags behind and outlasts the lock, so it is off meanwhile
+      var prevBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      function restore() { root.style.scrollBehavior = prevBehavior; }
+      function finish() { restore(); lock = -1; ticking = false; update(); if (done) done(); }
       if (Math.abs(dist) < 2) { window.scrollTo(0, dest); finish(); return; }
       var still = calm();
       var dur = still ? Math.min(380, 220 + Math.abs(dist) * 0.03) : Math.min(900, 450 + Math.abs(dist) * 0.1), t0 = null;
       function off() { window.removeEventListener('wheel', cancel); window.removeEventListener('touchstart', cancel); window.removeEventListener('keydown', cancel); }
-      function cancel() { cancelAnimationFrame(rafId); lock = -1; off(); }
+      function cancel() { cancelAnimationFrame(rafId); restore(); lock = -1; off(); }
       window.addEventListener('wheel', cancel, { passive: true });
       window.addEventListener('touchstart', cancel, { passive: true });
       window.addEventListener('keydown', cancel);
@@ -1574,6 +1579,63 @@ window.pmShell = (function () {
     function scan() { document.querySelectorAll('input[maxlength][data-pm-count], textarea[maxlength][data-pm-count]').forEach(wire); }
     scan();
     if (typeof MutationObserver === 'function') {
+      var queued = false;
+      new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; scan(); }); })
+        .observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  /* ---- tabs ----
+     Each .pm-tabs with role="tab" buttons (aria-controls naming their panel): clicking or arrowing selects a tab, shows
+     its panel and hides the others. Arrow Left/Right move between tabs (wrapping), Home and End jump to the ends; only
+     the selected tab is in the Tab order. With data-pm-hash on the tabs, the URL hash follows the selection (the first
+     tab clears it) and a page opened with a tab's hash starts on that tab. Each selection fires "pm:tabchange" on the
+     .pm-tabs (it bubbles) with detail { tab, panel }; the page draws anything the panel needs then. Tab sets added
+     to the page later are picked up. */
+  function initTabs() {
+    function wire(box) {
+      if (box.__pmTabs) return;
+      var tabs = Array.prototype.filter.call(box.querySelectorAll('[role="tab"]'), function (t) { return t.closest('.pm-tabs') === box; });
+      if (!tabs.length) return;
+      box.__pmTabs = true;
+      var hashed = tabs.some(function (t) { return t.hasAttribute('data-pm-hash'); });
+      function panelOf(t) { return document.getElementById(t.getAttribute('aria-controls')); }
+      function select(tab, focus, quiet) {
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          var p = panelOf(t);
+          if (p) p.hidden = !on;
+        });
+        if (focus) tab.focus({ preventScroll: true });
+        if (hashed && !quiet) {
+          var h = tab === tabs[0] ? '' : (tab.getAttribute('data-pm-hash') || '');
+          try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (e) { /* file:// */ }
+        }
+        box.dispatchEvent(new CustomEvent('pm:tabchange', { bubbles: true, detail: { tab: tab, panel: panelOf(tab) } }));
+      }
+      tabs.forEach(function (t, i) {
+        t.addEventListener('click', function () { select(t, false); });
+        t.addEventListener('keydown', function (e) {
+          var j = null;
+          if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') j = 0;
+          else if (e.key === 'End') j = tabs.length - 1;
+          if (j === null) return;
+          e.preventDefault();
+          select(tabs[j], true);
+        });
+      });
+      var want = (location.hash || '').slice(1);
+      var start = (hashed && want && tabs.filter(function (t) { return t.getAttribute('data-pm-hash') === want; })[0]) ||
+        tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0];
+      select(start, false, true);
+    }
+    function scan() { document.querySelectorAll('.pm-tabs').forEach(wire); }
+    scan();
+    if (typeof MutationObserver === 'function') {   // tab sets added later (rendered by a script) are picked up too
       var queued = false;
       new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; scan(); }); })
         .observe(document.body, { childList: true, subtree: true });
@@ -1697,6 +1759,7 @@ window.pmShell = (function () {
     initDrawer();
     initSearch();
     initCharCount();
+    initTabs();
     initInPageNav();
     // the shared stat bar's figures pop in when it scrolls into view; a page that fills them later marks the bar
     // data-num-pop="manual" and calls pmShell.numPop(bar, '.pm-stat__value') once the numbers are in
