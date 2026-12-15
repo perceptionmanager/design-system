@@ -12,6 +12,7 @@ Third batch from the USWDS gap analysis: six components, each in Storybook and d
 - **Empty state (new):** `.pm-empty` (a quiet box with `__title`, text and `__actions`) and `.pm-empty--inline` (centered, no box). Replaces the UX Briefing's notices and Job Finder's empty activity log. `docs/empty-state.md`.
 - **Prose (new):** `.pm-prose` sets headings, paragraphs, plain lists, links, quotes and code as reading copy. Used for the UX Briefing's "context and next steps". `docs/prose.md`.
 - **Chart parts (new):** `.pm-chart-legend`, `.pm-chart-swatch` (`--s2`, `--ref`), status fills `.pm-chart-fill--good|watch|bad|off`, the bar list `.pm-chart-bars` and the tooltip `.pm-chart-tip`, with forced-colors patterns. Replaces the catering catalog's own; its line, column, stacked-bar and bullet charts stay local. `docs/charts.md`.
+- **Fix: in-page navigation underline wandered on a click.** With smooth scrolling on (`scroll-behavior: smooth`, the default unless reduce motion is set), each step of the bar's own glide started a second, browser-driven scroll, which outlasted the glide; the underline then followed every section passed on the way. CSS smooth scrolling is now off during the glide, so the underline goes straight to the clicked link. Landing position unchanged.
 - **Visible changes in products:** headings in the UX Briefing's notices and "context and next steps" take the type scale's heading line height (2px tighter each). Nothing else moves.
 
 ## v0.17.0 (2026-12-14)

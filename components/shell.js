@@ -1467,12 +1467,17 @@ window.pmShell = (function () {
       var start = window.scrollY, dist = dest - start;
       lock = idx;
       update();
-      function finish() { lock = -1; ticking = false; update(); if (done) done(); }
+      // the glide sets each frame itself: CSS smooth scrolling (scroll-behavior: smooth on the page) would turn every
+      // step into a second, browser-driven animation that lags behind and outlasts the lock, so it is off meanwhile
+      var prevBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      function restore() { root.style.scrollBehavior = prevBehavior; }
+      function finish() { restore(); lock = -1; ticking = false; update(); if (done) done(); }
       if (Math.abs(dist) < 2) { window.scrollTo(0, dest); finish(); return; }
       var still = calm();
       var dur = still ? Math.min(380, 220 + Math.abs(dist) * 0.03) : Math.min(900, 450 + Math.abs(dist) * 0.1), t0 = null;
       function off() { window.removeEventListener('wheel', cancel); window.removeEventListener('touchstart', cancel); window.removeEventListener('keydown', cancel); }
-      function cancel() { cancelAnimationFrame(rafId); lock = -1; off(); }
+      function cancel() { cancelAnimationFrame(rafId); restore(); lock = -1; off(); }
       window.addEventListener('wheel', cancel, { passive: true });
       window.addEventListener('touchstart', cancel, { passive: true });
       window.addEventListener('keydown', cancel);

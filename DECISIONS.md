@@ -6,6 +6,7 @@ Tabs, Summary box, Validation, Empty state, Prose and chart parts, each taken fr
 - **Validation lists failing rules by default**, as the Meal prototype does: passing rules drop out, so the list is short and every item is something to fix. The checklist variant is there for cases where seeing what's already right helps. Neither is a live region, to avoid talking over typing.
 - **Chart parts are the pieces two or more charts share** (legend, swatches, status fills, bar list, tooltip). Whole chart types used by one product stay local until a second product needs them. The status fills keep `!important` so they win over a mark's own series color wherever it's set.
 - **Prose leaves classed lists alone**, so custom lists inside reading copy (numbered steps, link lists) keep their own layout.
+- **In-page navigation glide owns the scroll while it runs:** it switches the page's CSS smooth scrolling off for its duration (and restores it after, or when the reader takes over with the wheel, touch or keys), because two smoothing mechanisms on the same scroll fight and release the underline lock early.
 - **Empty-state and prose headings use the type scale's line height** instead of the browser's default, a 2px difference in the UX Briefing.
 
 ## 2026-12-14: Figma library synced to v0.17.0
